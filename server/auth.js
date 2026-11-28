@@ -5,8 +5,12 @@ const path = require('path');
 
 // .env-д SESSION_SECRET байвал түүнийг ашиглана (Render зэрэг файл хадгалдаггүй орчинд заавал).
 // Үгүй бол data/.secret файлд үүсгэж хадгална.
-let SECRET = process.env.SESSION_SECRET || '';
-if (!SECRET) {
+let SECRET = (process.env.SESSION_SECRET || '').trim();
+if (!SECRET && process.env.VERCEL) {
+  // Vercel-ийн инстанц бүр өөр түлхүүртэй болбол нэвтрэлт тасарна
+  console.error('[auth] SESSION_SECRET тохируулаагүй байна — Vercel Environment Variables-д нэмнэ үү.');
+  SECRET = crypto.createHash('sha256').update('studyremind:' + (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || 'dev')).digest('hex');
+} else if (!SECRET) {
   const dir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
   const SECRET_FILE = path.join(dir, '.secret');
   try { SECRET = fs.readFileSync(SECRET_FILE, 'utf8'); } catch (_) {

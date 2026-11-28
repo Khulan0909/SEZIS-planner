@@ -65,11 +65,10 @@ const DEMO_CLASSES = [
   [4, '11:20', '12:50', E, 'seminar', '2-112', 'S. Smith'],
 ];
 
-function addDemoClasses(userId) {
+async function addDemoClasses(userId) {
   const now = new Date().toISOString();
-  for (const [day, start, end, course, kind, room, teacher] of DEMO_CLASSES) {
-    db.put('classes', { id: db.newId(), userId, course, kind, day, start, end, room, teacher, createdAt: now, updatedAt: now });
-  }
+  await db.putMany('classes', DEMO_CLASSES.map(([day, start, end, course, kind, room, teacher]) => (
+    { id: db.newId(), userId, course, kind, day, start, end, room, teacher, createdAt: now, updatedAt: now })));
 }
 
 // Teams-ийн mock даалгаврууд (Microsoft Graph API-ийн оронд)
@@ -83,23 +82,26 @@ function teamsMockAssignments() {
   ];
 }
 
-function createUserData(user, { demo }) {
+async function createUserData(user, { demo }) {
   const now = new Date().toISOString();
-  db.put('settings', { id: user.id, userId: user.id, ...DEFAULT_SETTINGS });
-  const src = (kind, extra) => db.put('sources', {
+  await db.put('settings', { id: user.id, userId: user.id, ...DEFAULT_SETTINGS });
+  const src = (kind, extra) => ({
     id: `${user.id}:${kind}`, userId: user.id, kind, status: 'disconnected', url: '', autoSync: true, lastSync: null, ...extra,
   });
   if (!demo) {
-    src('moodle'); src('teams'); src('mel');
+    await db.putMany('sources', [src('moodle'), src('teams'), src('mel')]);
     return;
   }
-  src('moodle', { status: 'connected', url: 'demo', lastSync: new Date(Date.now() - 5 * 60e3).toISOString() });
-  src('teams', { status: 'connected', lastSync: new Date(Date.now() - 5 * 60e3).toISOString() });
-  src('mel', { status: 'disconnected', lastSync: new Date(Date.now() - 60 * 60e3).toISOString(), via: 'file' });
-  addDemoClasses(user.id);
+  await db.putMany('sources', [
+    src('moodle', { status: 'connected', url: 'demo', lastSync: new Date(Date.now() - 5 * 60e3).toISOString() }),
+    src('teams', { status: 'connected', lastSync: new Date(Date.now() - 5 * 60e3).toISOString() }),
+    src('mel', { status: 'disconnected', lastSync: new Date(Date.now() - 60 * 60e3).toISOString(), via: 'file' }),
+  ]);
+  await addDemoClasses(user.id);
+  const tasks = [];
   const teamsUid = { 'Бие даалт 2: Процессын диаграм': 'teams-bd2', 'Бие даалт 3: ERD диаграм': 'teams-bd3', 'Багийн төсөл: танилцуулга': 'teams-team', 'Эссэ: Мэдээллийн систем': 'teams-essay' };
   for (const [off, time, title, course, source, type, done, reminders] of DEMO_TASKS) {
-    db.put('tasks', {
+    tasks.push({
       id: db.newId(), userId: user.id, source, extUid: source === 'teams' ? teamsUid[title] : (source === 'manual' ? null : `demo-${title}`),
       title, course, type, due: ubAt(off, time), done, doneAt: done ? now : null, cancelled: false,
       reminders: reminders || DEFAULT_SETTINGS.defaultReminders, channels: { push: true, email: false },
@@ -109,22 +111,23 @@ function createUserData(user, { demo }) {
       notes: '', createdAt: now, updatedAt: now,
     });
   }
+  await db.putMany('tasks', tasks);
 }
 
-function seedDemo() {
-  const exists = db.all('users').find((u) => u.email === 'namjaa@example.mn');
+async function seedDemo() {
+  const exists = (await db.all('users')).find((u) => u.email === 'namjaa@example.mn');
   if (exists) {
     // Хуучин өгөгдлийн санд хуваарь байхгүй бол демо хуваарийг нэмнэ
-    if (!db.all('classes', exists.id).length) addDemoClasses(exists.id);
+    if (!(await db.all('classes', exists.id)).length) await addDemoClasses(exists.id);
     return;
   }
   const { salt, hash } = hashPassword('password123');
-  const user = db.put('users', {
-    id: db.newId(), userId: null, name: 'Намжаа', email: 'namjaa@example.mn', program: 'МС · 1-р курс',
+  const id = 'demo-namjaa'; // тогтмол id — зэрэг асах үед давхардахгүй
+  const user = await db.put('users', {
+    id, userId: id, name: 'Намжаа', email: 'namjaa@example.mn', program: 'МС · 1-р курс',
     salt, hash, failed: 0, lockedUntil: null, createdAt: new Date().toISOString(),
   });
-  user.userId = user.id; db.put('users', user);
-  createUserData(user, { demo: true });
+  await createUserData(user, { demo: true });
   console.log('Демо хэрэглэгч үүслээ: namjaa@example.mn / password123');
 }
 

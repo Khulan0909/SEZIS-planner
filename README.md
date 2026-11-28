@@ -76,6 +76,21 @@ Unit 8 Homework,Англи хэл I,2026-11-20 23:59,assignment
 Unit 8 Test,Англи хэл I,2026-11-22 10:00,exam
 ```
 
+## Vercel дээр байршуулах
+
+Vercel дээр апп нь `api/index.js` serverless функцээр ажиллана, `public/` хавтас статик байдлаар үйлчлэгдэнэ (`vercel.json`). Өгөгдөл заавал **Supabase**-д хадгалагдана.
+
+1. Supabase → SQL Editor дээр `supabase/schema.sql`-ийг ажиллуулна (GRANT мөрүүд орсон).
+2. Кодоо GitHub руу push хийж, Vercel → **Add New → Project** → репогоо сонгоно. Framework Preset: **Other**. Бусад тохиргоог `vercel.json` өөрөө тодорхойлно.
+3. **Settings → Environment Variables** хэсэгт гурван хувьсагч нэмнэ (Production, Preview, Development гурвууланг нь чагтлана):
+   - `SUPABASE_URL` — `https://xxxx.supabase.co` (ард нь `/rest/v1` бичихгүй)
+   - `SUPABASE_SECRET_KEY` — `sb_secret_...`
+   - `SESSION_SECRET` — урт санамсаргүй тэмдэгт мөр
+4. **Deployments → ⋯ → Redeploy** дарна (хувьсагч нэмсний дараа заавал).
+5. Шалгах: `https://<таны-апп>.vercel.app/api/health` → `{"ok":true,"db":"supabase"}`.
+
+Анхаарах: Vercel дээр арын автомат синк (минут тутмын давталт) ажиллахгүй. Moodle/Teams-ийг «Синк» товчоор гараар шинэчилнэ.
+
 ## Бүтэц
 
 ```

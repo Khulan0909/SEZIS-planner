@@ -56,3 +56,7 @@ create table if not exists public.classes (
 );
 create index if not exists classes_user_id_idx on public.classes (user_id);
 alter table public.classes enable row level security;
+
+-- 2026 оноос шинэ Supabase төслүүд хүснэгтийг автоматаар нээдэггүй тул серверийн түлхүүрт эрх өгнө (42501 алдаанаас сэргийлнэ)
+grant usage on schema public to service_role;
+grant select, insert, update, delete on public.users, public.tasks, public.sources, public.settings, public.notifications, public.classes to service_role;
