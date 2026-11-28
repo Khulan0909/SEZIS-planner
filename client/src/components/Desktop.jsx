@@ -232,13 +232,6 @@ export default function Desktop(props) {
             <small className="muted">{view === 'Жагсаалт' ? `${tasks.filter(isActive).length} идэвхтэй даалгавар · төлвөөр ангилсан` : view === '7 хоног' ? '7 хоногийн харагдац' : `${month.m}/1 – ${month.m}/${keyParts(addDays(`${month.m === 12 ? month.y + 1 : month.y}-${String(month.m === 12 ? 1 : month.m + 1).padStart(2, '0')}-01`, -1)).d}`}</small>
           </div>
           <div className="spacer" />
-          {view !== 'Жагсаалт' && (
-            <div className="btn-group" role="group" aria-label="Хугацаа шилжүүлэх">
-              <button onClick={() => shiftMonth(-1)} aria-label="Өмнөх"><Icon name="chevronLeft" size={16} /></button>
-              <button className="txt" onClick={goToday}>Өнөөдөр</button>
-              <button onClick={() => shiftMonth(1)} aria-label="Дараах"><Icon name="chevronRight" size={16} /></button>
-            </div>
-          )}
           <label className="search"><Icon name="search" size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Даалгавар, хичээлээр хайх" aria-label="Даалгавар хайх" /></label>
         </div>
         <div className="toolbar">
