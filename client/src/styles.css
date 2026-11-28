@@ -633,3 +633,4 @@ button,.btn,.ev-card,.m2-cell,.rp-list li,.task-card,.stat{transition:background
 .month2-grid{align-content:start}
 .m2-cell{min-height:104px}
 .ev-card-time{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.side-link{display:inline-flex;align-items:center;gap:6px}.side-link + .help-link{margin-top:0}

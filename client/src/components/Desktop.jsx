@@ -10,7 +10,6 @@ function Sidebar({ allTasks, sources, filters, setFilters, onAdd, onConnections,
   const order = ['moodle', 'teams', 'mel', 'manual'];
   const count = (k) => allTasks.filter((t) => t.source === k && !t.cancelled).length;
   const src = Object.fromEntries((sources || []).map((s) => [s.kind, s]));
-  const synced = ['moodle', 'teams'].filter((k) => src[k]?.status === 'connected');
   return (
     <aside className="sidebar">
       <Logo sub={stats.program} />
@@ -36,13 +35,7 @@ function Sidebar({ allTasks, sources, filters, setFilters, onAdd, onConnections,
           </li>
         ))}
       </ul>
-      <div className="sync-card">
-        <div className="sync-title"><Icon name="refresh" size={15} />Синк хийгдсэн</div>
-        {synced.length > 0 && <small className="muted">{synced.map((k) => SOURCES[k].short).join(', ')} — {ago(src[synced[0]].lastSync)}</small>}
-        {src.mel?.lastSync && <small className="muted">MyEnglishLab — {ago(src.mel.lastSync)}</small>}
-        {['moodle', 'teams'].some((k) => src[k]?.status === 'error') && <small className="danger-text">Moodle синк алдаатай</small>}
-        <button className="link strong" onClick={onConnections}>Холболт тохируулах →</button>
-      </div>
+      <button className="link side-link" onClick={onConnections}><Icon name="link" size={15} />Холболт тохируулах</button>
       {!helpOpen && <button className="link help-link" onClick={onShowHelp}><Icon name="info" size={15} />Хэрхэн ашиглах вэ?</button>}
       {permission !== 'granted' && permission !== 'unsupported' && (
         <div className="sync-card perm">
