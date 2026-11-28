@@ -89,7 +89,9 @@ export default function App() {
   const load = useCallback(async () => {
     if (!getToken()) return;
     try {
-      const [t, s, st, n, c] = await Promise.all([api('GET', '/tasks'), api('GET', '/sources'), api('GET', '/settings'), api('GET', '/notifications'), api('GET', '/classes')]);
+      const [t, s, st, n, c, me] = await Promise.all([api('GET', '/tasks'), api('GET', '/sources'), api('GET', '/settings'), api('GET', '/notifications'), api('GET', '/classes'), api('GET', '/me')]);
+      // Серверт нэр, и-мэйл өөрчлөгдсөн бол (жишээ нь демо «Намжаа» → «Оюутан») шинэчилнэ
+      if (me?.user) { setUser(me.user); LS.set('sr_user', me.user); }
       saveTasks(overlayQueue(t.tasks, '/tasks', { source: 'manual' }));
       saveClasses(overlayQueue(c.classes, '/classes'));
       setSources(s.sources); LS.set('sr_sources', s.sources);
