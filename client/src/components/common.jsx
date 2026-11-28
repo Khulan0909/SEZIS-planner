@@ -42,7 +42,7 @@ export function SourceTime({ task }) {
 // «Moodle» шошго
 export function SourceLabel({ source }) {
   const s = SOURCES[source];
-  return <span className="chip chip-sm" style={{ color: s.color, background: s.tint }}>{s.short === 'Гараар' ? 'Гараар нэмсэн' : s.short}</span>;
+  return <span className="chip chip-sm" style={{ color: s.color, background: s.tint }}>{s.short}</span>;
 }
 
 export function Toast({ toast, onClose }) {

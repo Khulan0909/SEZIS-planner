@@ -19,13 +19,13 @@ process.removeAllListeners('warning');
 
 const http = require('http');
 const db = require('./db');
-const { handle, init, backgroundSync } = require('./app');
+const { handle, init } = require('./app');
 
 const PORT = Number(process.env.PORT) || 3000;
 const DB_LABEL = { supabase: `Supabase (${process.env.SUPABASE_URL})`, sqlite: 'SQLite (data/studyremind.db)', json: 'JSON (data/studyremind.json)' };
 
 const server = http.createServer(handle);
-setInterval(() => backgroundSync().catch(() => {}), 60e3).unref();
+// Платформуудтай холболт хассан тул арын синк ажиллахгүй
 
 init()
   .then(() => {

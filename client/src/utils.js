@@ -94,7 +94,7 @@ export const SOURCES = {
   moodle: { name: 'Moodle', short: 'Moodle', letter: 'M', color: 'var(--moodle)', tint: 'var(--moodle-tint)' },
   teams: { name: 'Microsoft Teams', short: 'Teams', letter: 'T', color: 'var(--teams)', tint: 'var(--teams-tint)' },
   mel: { name: 'MyEnglishLab', short: 'MyEnglishLab', letter: 'E', color: 'var(--mel)', tint: 'var(--mel-tint)' },
-  manual: { name: 'Гараар нэмсэн', short: 'Гараар', letter: '•', color: 'var(--manual)', tint: 'var(--manual-tint)' },
+  manual: { name: 'Бусад', short: 'Бусад', letter: '•', color: 'var(--manual)', tint: 'var(--manual-tint)' },
 };
 
 export const COURSES = ['Програмчлалын үндэс', 'Мэдээллийн системийн үндэс', 'Англи хэл I', 'Математик I'];

@@ -7,7 +7,8 @@ const TYPES = [['assignment', 'Даалгавар'], ['exam', 'Шалгалт'],
 
 export default function TaskModal({ task, settings, courses, defaultDate, onSave, onDelete, onClose }) {
   const isNew = !task;
-  const synced = task && task.source !== 'manual';
+  const synced = false; // холболтгүй — бүх даалгаврыг засна
+  const [source, setSource] = useState(task?.source || 'manual');
   const [title, setTitle] = useState(task?.title || '');
   const [status, setStatus] = useState(task ? statusOf(task) : 'todo');
   const [course, setCourse] = useState(task?.course || COURSES[1]);
@@ -31,7 +32,7 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
   const courseOptions = useMemo(() => [...new Set([...COURSES, ...(courses || []), course].filter(Boolean))], [courses]);
   const doneSteps = checklist.filter((c) => c.done).length;
   const valid = title.trim() && date && time;
-  const src = SOURCES[task?.source || 'manual'];
+  const src = SOURCES[source];
 
   const toggleReminder = (m) => setReminders(reminders.includes(m) ? reminders.filter((x) => x !== m) : [...reminders, m]);
   const addStep = () => {
@@ -44,7 +45,7 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
     setTouched(true);
     if (!valid) return;
     const data = { reminders, channels, checklist, status, done: status === 'done' };
-    if (!synced) Object.assign(data, { title: title.trim(), course, type, due: ubToIso(date, time) });
+    Object.assign(data, { title: title.trim(), course, type, source, due: ubToIso(date, time) });
     onSave(data);
   }
 
@@ -54,7 +55,7 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
         <header className="modal-head">
           <div>
             <h2 id="tm-title">{isNew ? 'Даалгавар нэмэх' : synced ? 'Даалгаврын дэлгэрэнгүй' : 'Даалгавар засах'}</h2>
-            <p className="muted">{isNew ? 'Moodle, Teams-д байхгүй ажлаа гараар оруулна уу' : synced ? `${src.name}-ээс ирсэн — гарчиг, хугацаа эх сурвалжаас шинэчлэгдэнэ` : 'Гараар нэмсэн даалгавар'}</p>
+            <p className="muted">{isNew ? 'Нэр, хугацаа, аль платформын даалгавар болохыг оруулна уу' : 'Даалгаврын мэдээллийг засах'}</p>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label="Хаах"><Icon name="x" size={20} /></button>
         </header>
@@ -91,6 +92,17 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
                   <button key={v} type="button" role="radio" aria-checked={type === v} className={type === v ? 'on' : ''} onClick={() => !synced && setType(v)} disabled={synced && type !== v}>{l}</button>
                 ))}
               </div>
+            </div>
+          </div>
+
+          <div className="field">
+            <span>Платформ (эх сурвалж)</span>
+            <div className="type-group platform-group" role="radiogroup" aria-label="Платформ">
+              {['moodle', 'teams', 'mel', 'manual'].map((k) => (
+                <button key={k} type="button" role="radio" aria-checked={source === k} className={source === k ? 'on' : ''} style={source === k ? { background: SOURCES[k].tint, color: SOURCES[k].color, borderColor: SOURCES[k].color } : undefined} onClick={() => setSource(k)}>
+                  <i style={{ background: SOURCES[k].color }} />{SOURCES[k].short}
+                </button>
+              ))}
             </div>
           </div>
 
@@ -140,9 +152,9 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
         </div>
 
         <footer className="modal-foot">
-          <span className="src-pill"><i style={{ background: src.color }} />{task ? (task.source === 'manual' ? 'Гараар нэмсэн' : src.name) : 'Гараар нэмсэн'}</span>
+          <span className="src-pill"><i style={{ background: src.color }} />{src.name}</span>
           <div className="spacer" />
-          {task && task.source === 'manual' && <button className="btn btn-ghost danger" onClick={() => onDelete(task)}><Icon name="trash" size={16} />Устгах</button>}
+          {task && <button className="btn btn-ghost danger" onClick={() => onDelete(task)}><Icon name="trash" size={16} />Устгах</button>}
           <button className="btn btn-outline" onClick={onClose}>Болих</button>
           <button className="btn btn-primary" onClick={save} disabled={!valid}>Хадгалах</button>
         </footer>

@@ -215,6 +215,8 @@ function sanitizeTask(body, base = {}) {
   const t = { ...base };
   if ('title' in body) t.title = String(body.title || '').trim().slice(0, 200);
   if ('course' in body) t.course = String(body.course || '').trim().slice(0, 120);
+  // Платформ (эх сурвалж): даалгавар аль сургалтын платформынх болохыг хэрэглэгч өөрөө сонгоно
+  if ('source' in body) t.source = ['moodle', 'teams', 'mel', 'manual'].includes(body.source) ? body.source : 'manual';
   if ('type' in body) t.type = ['assignment', 'exam', 'other'].includes(body.type) ? body.type : 'assignment';
   if ('due' in body) t.due = new Date(body.due).toISOString();
   // US-08: Эхлээгүй (todo) / Хийгдэж байгаа (doing) / Дууссан (done). done талбар нийцтэй байдлын тулд үлдэнэ.
@@ -249,9 +251,10 @@ route('POST', '/api/tasks', async (req, res, { user, body }) => {
 route('PATCH', '/api/tasks/:id', async (req, res, { user, body, params }) => {
   const t = (await db.get('tasks', params.id));
   if (!t || t.userId !== user.id) return fail(res, 404, 'Даалгавар олдсонгүй');
-  // Эх сурвалжаас ирсэн task-ийн гарчиг, хугацааг гараар өөрчлөхгүй
-  const allowed = t.source === 'manual' ? body : Object.fromEntries(Object.entries(body).filter(([k]) => !['title', 'course', 'due', 'type'].includes(k)));
-  const next = sanitizeTask(allowed, t);
+  // Холболт байхгүй тул бүх даалгаврыг хэрэглэгч бүрэн засна
+  const next = sanitizeTask(body, t);
+  if ('title' in body && !next.title) return fail(res, 400, 'Гарчиг оруулна уу');
+  next.extUid = null;
   next.updatedAt = new Date().toISOString();
   (await db.put('tasks', next));
   send(res, 200, { task: next });

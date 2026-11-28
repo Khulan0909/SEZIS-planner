@@ -1,6 +1,6 @@
 import Icon from '../icons.jsx';
 import { Checkbox, Logo, Badge, SourceLabel, EmptyState, HelpCard } from './common.jsx';
-import { GroupedList, DoneList, ReminderBanner } from './lists.jsx';
+import { GroupedList, DoneList, ReminderBanner, StatusBoard } from './lists.jsx';
 import { TimetableGrid, TodayClasses } from './Schedule.jsx';
 import {
   SOURCES, WEEKDAYS, addDays, ago, dayKey, diffDays, durationLabel, isActive, isOverdue, keyParts, longDate, reminderLabel, shortDate, timeStr, toMinutes, todayKey, weekStart,
@@ -24,13 +24,13 @@ function Sidebar({ user, onLogout, allTasks, sources, filters, setFilters, onAdd
         <div className="field-row"><strong>Энэ 7 хоногийн явц</strong><span className="link strong">{stats.weekDone}/{stats.weekTotal} дууссан</span></div>
         <div className="progress"><span style={{ width: `${stats.weekTotal ? (stats.weekDone / stats.weekTotal) * 100 : 0}%` }} /></div>
       </div>
-      <div className="side-label">ЭХ СУРВАЛЖ</div>
+      <div className="side-label">ЭХ СУРВАЛЖ <small>· платформоор шүүх</small></div>
       <ul className="src-filter">
         {order.map((k) => (
           <li key={k}>
             <Checkbox size="sm" checked={filters[k]} color={SOURCES[k].color} label={`${SOURCES[k].name} шүүх`} onChange={(v) => setFilters({ ...filters, [k]: v })} />
             <i className="dot" style={{ background: SOURCES[k].color }} />
-            <span>{k === 'manual' ? 'Гараар нэмсэн' : SOURCES[k].short}</span>
+            <span>{SOURCES[k].short}</span>
             <small>{count(k)}</small>
           </li>
         ))}
@@ -237,7 +237,7 @@ export default function Desktop(props) {
           <div className="date-badge" aria-hidden="true"><small>{keyParts(today).m}-р сар</small><b>{keyParts(today).d}</b></div>
           <div className="cal-title">
             <h1>{view === 'Жагсаалт' ? 'Миний даалгаврууд' : view === '7 хоног' ? `${keyParts(weekStart(selected)).m}-р сарын ${keyParts(weekStart(selected)).d} – ${keyParts(addDays(weekStart(selected), 6)).d}` : `${month.y} оны ${month.m}-р сар`}</h1>
-            <small className="muted">{view === 'Жагсаалт' ? `${tasks.filter(isActive).length} идэвхтэй даалгавар · хугацаагаар эрэмбэлсэн` : view === '7 хоног' ? '7 хоногийн харагдац' : `${month.m}/1 – ${month.m}/${keyParts(addDays(`${month.m === 12 ? month.y + 1 : month.y}-${String(month.m === 12 ? 1 : month.m + 1).padStart(2, '0')}-01`, -1)).d}`}</small>
+            <small className="muted">{view === 'Жагсаалт' ? `${tasks.filter(isActive).length} идэвхтэй даалгавар · төлвөөр ангилсан` : view === '7 хоног' ? '7 хоногийн харагдац' : `${month.m}/1 – ${month.m}/${keyParts(addDays(`${month.m === 12 ? month.y + 1 : month.y}-${String(month.m === 12 ? 1 : month.m + 1).padStart(2, '0')}-01`, -1)).d}`}</small>
           </div>
           <div className="spacer" />
           {view !== 'Жагсаалт' && (
@@ -256,7 +256,7 @@ export default function Desktop(props) {
         <div className="view-fade" key={view}>
         {view === 'Сар' && <MonthGrid month={month} tasks={tasks} selected={selected} setSelected={setSelected} onOpen={onOpen} />}
         {view === '7 хоног' && <WeekView anchor={selected} tasks={tasks} selected={selected} setSelected={setSelected} onOpen={onOpen} />}
-        {view === 'Жагсаалт' && <div className="list-wrap">{allTasks.length === 0 ? <EmptyState title="Эхний даалгавраа нэмээрэй" text="Хичээлийн даалгавар, шалгалтаа нэмбэл хугацаагаар нь эрэмбэлж, дуусахаас өмнө сануулна." action={<button className="btn btn-primary btn-sm" onClick={props.onAdd}><Icon name="plus" size={15} />Даалгавар нэмэх</button>} /> : search && tasks.length === 0 ? <EmptyState title="Илэрц олдсонгүй" text={`«${search}» гэсэн даалгавар алга.`} /> : <GroupedList tasks={tasks.filter(isActive).sort((a, b) => a.due.localeCompare(b.due))} onToggle={onToggle} onOpen={onOpen} />}</div>}
+        {view === 'Жагсаалт' && <div className="list-wrap">{allTasks.length === 0 ? <EmptyState title="Эхний даалгавраа нэмээрэй" text="Хичээлийн даалгавар, шалгалтаа нэмбэл төлвөөр нь ангилж, дуусахаас өмнө сануулна." action={<button className="btn btn-primary btn-sm" onClick={props.onAdd}><Icon name="plus" size={15} />Даалгавар нэмэх</button>} /> : search && tasks.length === 0 ? <EmptyState title="Илэрц олдсонгүй" text={`«${search}» гэсэн даалгавар алга.`} /> : <StatusBoard tasks={tasks} onToggle={onToggle} onOpen={onOpen} filter={props.statusFilter} setFilter={props.setStatusFilter} />}</div>}
         </div>
       </div>
     );
@@ -264,7 +264,7 @@ export default function Desktop(props) {
 
   return (
     <div className="desktop">
-      <Sidebar {...props} onShowOverdue={() => { setPage('calendar'); setView('Жагсаалт'); setSearch(''); }} onShowList={() => { setPage('calendar'); setView('Жагсаалт'); }} />
+      <Sidebar {...props} onShowOverdue={() => { setPage('calendar'); setView('Жагсаалт'); setSearch(''); props.setStatusFilter('overdue'); }} onShowList={() => { setPage('calendar'); setView('Жагсаалт'); props.setStatusFilter('all'); }} />
       <main className="desk-main">{main}</main>
       {<RightPanel tasks={allTasks.filter((t) => props.filters[t.source])} selected={selected} onToggle={onToggle} onOpen={onOpen} next={next} classes={classes} onOpenClass={onOpenClass} showDay={view === 'Сар' || view === '7 хоног'} onShowSchedule={view === 'Хуваарь' ? null : () => { setPage('calendar'); setView('Хуваарь'); }} />}
     </div>

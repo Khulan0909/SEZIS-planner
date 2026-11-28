@@ -63,6 +63,8 @@ export default function App() {
   const tp = keyParts(today);
   const [view, setViewState] = useState(() => LS.get('sr_view', 'Жагсаалт'));
   const setView = (v) => { setViewState(v); LS.set('sr_view', v); };
+  const [statusFilter, setStatusFilterState] = useState(() => LS.get('sr_status_filter', 'all'));
+  const setStatusFilter = (v) => { setStatusFilterState(v); LS.set('sr_status_filter', v); };
   const [helpOpen, setHelpOpen] = useState(() => !LS.get('sr_help_hidden', false));
   const hideHelp = () => { setHelpOpen(false); LS.set('sr_help_hidden', true); };
   const [page, setPage] = useState('calendar');
@@ -126,7 +128,7 @@ export default function App() {
   // тохируулсан давтамжаар эх сурвалжуудыг синк хийх
   useEffect(() => {
     if (!user) return;
-    const id = setInterval(async () => { if (navigator.onLine) { try { await api('POST', '/sync'); await load(); } catch (_) { /* */ } } }, settings.syncInterval * 60e3);
+    const id = setInterval(() => { if (navigator.onLine) load(); }, 5 * 60e3);
     return () => clearInterval(id);
   }, [user, settings.syncInterval, load]);
 
@@ -348,7 +350,7 @@ export default function App() {
     user, tasks: visible, allTasks: tasks, sources, filters, setFilters, search, setSearch, onOpen: openTask, onToggle: (t) => toggle(t),
     onAdd, next, stats, month, setMonth, selected, setSelected, unread, bellOpen, bellPanel, onBell: openBell,
     permission, onEnableNotifications: enableNotifications,
-    helpOpen, onHideHelp: hideHelp, onShowHelp: () => setHelpOpen(true), onLogout: logout,
+    helpOpen, onHideHelp: hideHelp, onShowHelp: () => setHelpOpen(true), onLogout: logout, statusFilter, setStatusFilter,
     classes, schedDay, setSchedDay,
     onOpenClass: (c) => setClassModal({ cls: c }),
     onAddClass: (defaults) => setClassModal({ cls: null, defaults }),
