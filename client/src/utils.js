@@ -109,6 +109,10 @@ export function ago(iso) {
 }
 
 export const isActive = (t) => !t.done && !t.cancelled;
+// US-08: даалгаврын 3 төлөв
+export const STATUSES = [['todo', 'Эхлээгүй'], ['doing', 'Хийгдэж байгаа'], ['done', 'Дууссан']];
+export const statusOf = (t) => (t.done ? 'done' : t.status === 'doing' ? 'doing' : 'todo');
+export const isOverdue = (t) => isActive(t) && new Date(t.due).getTime() < Date.now();
 
 // ---------- Хичээлийн хуваарь ----------
 export const CLASS_KINDS = { lecture: 'Лекц', seminar: 'Семинар', lab: 'Лаб' };

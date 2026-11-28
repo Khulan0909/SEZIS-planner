@@ -1,5 +1,5 @@
 // Service worker: офлайн үед апп нээгдэх (app shell кэш) + мэдэгдлийн товч
-const CACHE = 'studyremind-v2';
+const CACHE = 'studyremind-v3';
 const SHELL = ['/', '/index.html', '/app.js', '/app.css', '/icon.svg', '/manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

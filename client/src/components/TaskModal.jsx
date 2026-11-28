@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../icons.jsx';
 import { Checkbox } from './common.jsx';
-import { COURSES, REMINDER_OPTIONS, SOURCES, addDays, dayKey, timeStr, todayKey, ubToIso } from '../utils.js';
+import { COURSES, REMINDER_OPTIONS, SOURCES, STATUSES, addDays, dayKey, statusOf, timeStr, todayKey, ubToIso } from '../utils.js';
 
 const TYPES = [['assignment', 'Даалгавар'], ['exam', 'Шалгалт'], ['other', 'Бусад']];
 
@@ -9,6 +9,7 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
   const isNew = !task;
   const synced = task && task.source !== 'manual';
   const [title, setTitle] = useState(task?.title || '');
+  const [status, setStatus] = useState(task ? statusOf(task) : 'todo');
   const [course, setCourse] = useState(task?.course || COURSES[1]);
   const [type, setType] = useState(task?.type || 'assignment');
   const [date, setDate] = useState(task ? dayKey(task.due) : (defaultDate || addDays(todayKey(), 1)));
@@ -42,7 +43,7 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
   function save() {
     setTouched(true);
     if (!valid) return;
-    const data = { reminders, channels, checklist };
+    const data = { reminders, channels, checklist, status, done: status === 'done' };
     if (!synced) Object.assign(data, { title: title.trim(), course, type, due: ubToIso(date, time) });
     onSave(data);
   }
@@ -59,9 +60,17 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
         </header>
 
         <div className="modal-body">
+          <div className="field">
+            <span>Төлөв</span>
+            <div className="type-group status-group" role="radiogroup" aria-label="Даалгаврын төлөв">
+              {STATUSES.map(([v, l]) => (
+                <button key={v} type="button" role="radio" aria-checked={status === v} className={`${status === v ? 'on' : ''} st-${v}`} onClick={() => setStatus(v)}>{l}</button>
+              ))}
+            </div>
+          </div>
           <label className="field">
             <span>Гарчиг</span>
-            <input ref={titleRef} className={touched && !title.trim() ? 'invalid' : ''} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Жишээ нь: Багийн уулзалтад бэлдэх" disabled={synced} maxLength={200} />
+            <input ref={titleRef} className={touched && !title.trim() ? 'invalid' : ''} value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Жишээ нь: Бие даалт 2" disabled={synced} maxLength={200} />
             {touched && !title.trim() && <small className="field-error">Гарчиг оруулна уу</small>}
           </label>
 

@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import Icon from '../icons.jsx';
 import { GroupedList, DoneList, ReminderBanner, TaskCard } from './lists.jsx';
-import { EmptyState } from './common.jsx';
+import { EmptyState, HelpCard } from './common.jsx';
 import { MobileSchedule, NextClassStrip } from './Schedule.jsx';
 import { SOURCES, WEEKDAYS_SHORT, WEEKDAYS, addDays, dayKey, isActive, keyParts, longDate, todayKey, weekStart } from '../utils.js';
 
@@ -87,6 +87,7 @@ export default function Mobile(props) {
               </header>
               <WeekStrip tasks={allTasks} selected={selected} onPick={pick} />
               <div className="m-body">
+                {props.helpOpen && <HelpCard mobile onClose={props.onHideHelp} />}
                 <NextClassStrip classes={classes} onClick={() => { setTab('schedule'); }} />
                 <ReminderBanner task={next} onOpen={onOpen} />
                 <GroupedList tasks={active} onToggle={onToggle} onOpen={onOpen} refs={refs} />

@@ -36,6 +36,9 @@ function readBody(req) {
 }
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+// US-01: зөвхөн СЭЗИС-ийн и-мэйлээр бүртгүүлнэ. ALLOWED_EMAIL_DOMAINS=* бол хязгааргүй.
+const ALLOWED_DOMAINS = (process.env.ALLOWED_EMAIL_DOMAINS || 'ufe.edu.mn,ufenu.edu.mn').split(',').map((d) => d.trim().toLowerCase()).filter(Boolean);
+const isSchoolEmail = (email) => ALLOWED_DOMAINS.includes('*') || ALLOWED_DOMAINS.some((d) => email.endsWith(`@${d}`));
 const publicUser = (u) => ({ id: u.id, name: u.name, email: u.email, program: u.program || 'МС · 1-р курс' });
 const settingsOf = async (userId) => (await db.get('settings', userId)) || { id: userId, userId, ...DEFAULT_SETTINGS };
 
@@ -130,7 +133,8 @@ route('POST', '/api/auth/register', async (req, res, { body }) => {
   const password = String(body.password || '');
   const errors = {};
   if (!name) errors.name = 'Нэрээ оруулна уу';
-  if (!EMAIL_RE.test(email)) errors.email = 'И-мэйл хаяг дутуу байна. Жишээ нь: name@example.mn';
+  if (!EMAIL_RE.test(email)) errors.email = 'И-мэйл хаяг дутуу байна. Жишээ нь: b23fa0000@ufe.edu.mn';
+  else if (!isSchoolEmail(email)) errors.email = `Зөвхөн СЭЗИС-ийн и-мэйлээр бүртгүүлнэ (…@${ALLOWED_DOMAINS[0]})`;
   if (password.length < 8) errors.password = 'Нууц үг хамгийн багадаа 8 тэмдэгт байна';
   if (Object.keys(errors).length) return fail(res, 400, 'Талбаруудаа шалгана уу', { fields: errors });
   if ((await db.all('users')).some((u) => u.email === email)) return fail(res, 409, 'Энэ и-мэйлээр бүртгэл үүссэн байна', { fields: { email: 'Энэ и-мэйлээр бүртгэл үүссэн байна' } });
@@ -213,7 +217,14 @@ function sanitizeTask(body, base = {}) {
   if ('course' in body) t.course = String(body.course || '').trim().slice(0, 120);
   if ('type' in body) t.type = ['assignment', 'exam', 'other'].includes(body.type) ? body.type : 'assignment';
   if ('due' in body) t.due = new Date(body.due).toISOString();
-  if ('done' in body) { t.done = !!body.done; t.doneAt = t.done ? new Date().toISOString() : null; }
+  // US-08: Эхлээгүй (todo) / Хийгдэж байгаа (doing) / Дууссан (done). done талбар нийцтэй байдлын тулд үлдэнэ.
+  if ('status' in body && ['todo', 'doing', 'done'].includes(body.status)) t.status = body.status;
+  else if ('done' in body) t.status = body.done ? 'done' : (t.status === 'doing' ? 'doing' : 'todo');
+  if ('status' in body || 'done' in body) {
+    const wasDone = !!t.done;
+    t.done = t.status === 'done';
+    if (t.done !== wasDone || !t.done) t.doneAt = t.done ? new Date().toISOString() : null;
+  }
   if ('reminders' in body) t.reminders = [...new Set((body.reminders || []).map(Number).filter((n) => n > 0))].sort((a, b) => b - a);
   if ('channels' in body) t.channels = { push: !!body.channels.push, email: !!body.channels.email };
   if ('checklist' in body) t.checklist = (body.checklist || []).map((c) => ({ id: String(c.id), text: String(c.text).slice(0, 200), done: !!c.done }));
@@ -226,7 +237,7 @@ route('POST', '/api/tasks', async (req, res, { user, body }) => {
   if (!body.due || isNaN(new Date(body.due))) return fail(res, 400, 'Дуусах огноо оруулна уу');
   const now = new Date().toISOString();
   const t = sanitizeTask(body, {
-    id: body.id || db.newId(), userId: user.id, source: 'manual', extUid: null, done: false, doneAt: null, cancelled: false,
+    id: body.id || db.newId(), userId: user.id, source: 'manual', extUid: null, status: 'todo', done: false, doneAt: null, cancelled: false,
     reminders: (await settingsOf(user.id)).defaultReminders, channels: { push: true, email: false }, checklist: [], notes: '', type: 'assignment', course: '', createdAt: now,
   });
   t.updatedAt = now;

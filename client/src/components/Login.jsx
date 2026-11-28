@@ -8,7 +8,7 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function validate(mode, f) {
   const e = {};
   if (mode === 'register' && !f.name.trim()) e.name = 'Нэрээ оруулна уу';
-  if (mode !== 'reset' && !EMAIL_RE.test(f.email.trim())) e.email = 'И-мэйл хаяг дутуу байна. Жишээ нь: name@example.mn';
+  if (mode !== 'reset' && !EMAIL_RE.test(f.email.trim())) e.email = 'И-мэйл хаяг дутуу байна. Жишээ нь: b23fa0000@ufe.edu.mn';
   if (mode !== 'forgot' && f.password.length < 8) e.password = 'Нууц үг хамгийн багадаа 8 тэмдэгт байна';
   return e;
 }
@@ -105,7 +105,7 @@ export default function Login({ onLoggedIn }) {
 
           {mode !== 'reset' && <label className="field">
             <span>И-мэйл</span>
-            <input className={fields.email ? 'invalid' : ''} type="email" value={f.email} onChange={set('email')} placeholder="name@example.mn" autoComplete="email" />
+            <input className={fields.email ? 'invalid' : ''} type="email" value={f.email} onChange={set('email')} placeholder={mode === 'register' ? 'b23fa0000@ufe.edu.mn' : 'name@ufe.edu.mn'} autoComplete="email" />
             {fields.email && <small className="field-error">{fields.email}</small>}
           </label>}
 

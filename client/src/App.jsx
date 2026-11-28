@@ -8,7 +8,7 @@ import ClassModal from './components/ClassModal.jsx';
 import { ImportDialog } from './components/Schedule.jsx';
 import { NotificationsPanel, OfflineBar, Toast } from './components/common.jsx';
 import { LS, api, clearSession, getToken, mutate, queue, setToken } from './api.js';
-import { addDays, countdown, dayKey, isActive, keyParts, nowUb, parts, todayKey, weekStart } from './utils.js';
+import { addDays, countdown, dayKey, isActive, isOverdue, keyParts, nowUb, parts, todayKey, weekStart } from './utils.js';
 
 const DEFAULT_SETTINGS = { defaultReminders: [1440, 180], syncInterval: 15, quietStart: '23:00', quietEnd: '07:00', morningSummary: true };
 
@@ -62,7 +62,10 @@ export default function App() {
   const isDesktop = useIsDesktop();
   const today = todayKey();
   const tp = keyParts(today);
-  const [view, setView] = useState('Сар');
+  const [view, setViewState] = useState(() => LS.get('sr_view', 'Жагсаалт'));
+  const setView = (v) => { setViewState(v); LS.set('sr_view', v); };
+  const [helpOpen, setHelpOpen] = useState(() => !LS.get('sr_help_hidden', false));
+  const hideHelp = () => { setHelpOpen(false); LS.set('sr_help_hidden', true); };
   const [page, setPage] = useState('calendar');
   const [tab, setTab] = useState('list');
   const [month, setMonth] = useState({ y: tp.y, m: tp.m });
@@ -135,13 +138,13 @@ export default function App() {
 
   const toggle = useCallback(async (task, value) => {
     const done = value ?? !task.done;
-    applyLocal(task.id, { done, doneAt: done ? new Date().toISOString() : null });
+    applyLocal(task.id, { done, status: done ? 'done' : 'todo', doneAt: done ? new Date().toISOString() : null });
     const undo = () => toggle({ ...task, done }, !done);
     if (value === undefined) showToast(done ? 'Дууссан гэж тэмдэглэлээ' : 'Дахин идэвхжүүллээ', { label: 'Буцаах', run: undo });
     try {
       const { queued } = await mutate('PATCH', `/tasks/${task.id}`, { done });
       if (queued) { applyLocal(task.id, { _pending: true }); setPending(queue.list().length); }
-    } catch (e) { applyLocal(task.id, { done: task.done }); showToast(e.message); }
+    } catch (e) { applyLocal(task.id, { done: task.done, status: task.status }); showToast(e.message); }
   }, [showToast]);
 
   async function saveModal(data) {
@@ -152,7 +155,7 @@ export default function App() {
       try {
         const { queued, data: r } = await mutate('PATCH', `/tasks/${editing.id}`, data);
         if (queued) { applyLocal(editing.id, { _pending: true }); setPending(queue.list().length); } else applyLocal(editing.id, { ...r.task, _pending: false });
-        showToast('Хадгалагдлаа');
+        showToast(data.status === 'done' ? 'Дууссан гэж хадгаллаа' : data.status === 'doing' ? '«Хийгдэж байгаа» гэж хадгаллаа' : 'Хадгалагдлаа');
       } catch (e) { showToast(e.message); }
     } else {
       const id = crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
@@ -322,6 +325,7 @@ export default function App() {
     return {
       program: user?.program || 'МС · 1-р курс',
       today: tasks.filter((t) => isActive(t) && dayKey(t.due) === today).length,
+      overdue: tasks.filter(isOverdue).length,
       week: week.filter((t) => !t.done).length,
       weekDone: week.filter((t) => t.done).length,
       weekTotal: week.length,
@@ -348,6 +352,7 @@ export default function App() {
     user, tasks: visible, allTasks: tasks, sources, filters, setFilters, search, setSearch, onOpen: openTask, onToggle: (t) => toggle(t),
     onAdd, next, stats, month, setMonth, selected, setSelected, connections, unread, bellOpen, bellPanel, onBell: openBell,
     permission, onEnableNotifications: enableNotifications,
+    helpOpen, onHideHelp: hideHelp, onShowHelp: () => setHelpOpen(true),
     classes, schedDay, setSchedDay,
     onOpenClass: (c) => setClassModal({ cls: c }),
     onAddClass: (defaults) => setClassModal({ cls: null, defaults }),

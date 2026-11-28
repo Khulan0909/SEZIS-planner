@@ -6,7 +6,7 @@ export function Logo({ sub, light }) {
     <div className={`logo ${light ? 'logo-light' : ''}`}>
       <span className="logo-mark"><Icon name="calendarCheck" size={sub ? 18 : 20} /></span>
       <span>
-        <span className="logo-name">Даалгавар</span>
+        <span className="logo-name">СЭЗИС Planner</span>
         {sub && <span className="logo-sub">{sub}</span>}
       </span>
     </div>
@@ -103,5 +103,25 @@ export function EmptyState({ title, text, action }) {
       {text && <p className="muted">{text}</p>}
       {action}
     </div>
+  );
+}
+
+// Анх нэвтэрсэн хэрэглэгчид зориулсан 3 алхамтай заавар (хааж болно, «Заавар» товчоор дахин нээнэ)
+export function HelpCard({ onClose, mobile }) {
+  const steps = [
+    ['plus', 'Даалгавар нэмэх', mobile ? 'Доорх «+» товч → нэр, хугацаа → «Хадгалах».' : '«Даалгавар нэмэх» товч → нэр, хугацаа → «Хадгалах».'],
+    ['check', 'Явцаа тэмдэглэх', 'Даалгавар дээр дарж «Эхлээгүй / Хийгдэж байгаа / Дууссан» гэж сонгоно. Дугуй дээр дарвал шууд дууссан болно.'],
+    ['alarm', 'Хоцорсон, ойртсон ажил', 'Улаанаар тэмдэглэсэн «Хоцорсон» хэсэг хамгийн дээр, ойртож буй хугацаа нь сануулгаар харагдана.'],
+  ];
+  return (
+    <section className="help-card" aria-label="Хэрхэн ашиглах вэ">
+      <div className="help-head"><strong>Хэрхэн ашиглах вэ?</strong><button className="icon-btn ghost sm" onClick={onClose} aria-label="Зааврыг хаах"><Icon name="x" size={16} /></button></div>
+      <ol>
+        {steps.map(([icon, t, d], i) => (
+          <li key={t}><span className="help-num">{i + 1}</span><span><b>{t}</b><small>{d}</small></span></li>
+        ))}
+      </ol>
+      <button className="btn btn-outline btn-sm btn-block" onClick={onClose}>Ойлголоо</button>
+    </section>
   );
 }

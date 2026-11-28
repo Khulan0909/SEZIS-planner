@@ -1,12 +1,12 @@
 import Icon from '../icons.jsx';
-import { Checkbox, Logo, Badge, SourceLabel, EmptyState } from './common.jsx';
+import { Checkbox, Logo, Badge, SourceLabel, EmptyState, HelpCard } from './common.jsx';
 import { GroupedList, DoneList, ReminderBanner } from './lists.jsx';
 import { TimetableGrid, TodayClasses } from './Schedule.jsx';
 import {
-  SOURCES, WEEKDAYS, addDays, ago, dayKey, diffDays, durationLabel, isActive, keyParts, longDate, reminderLabel, shortDate, timeStr, toMinutes, todayKey, weekStart,
+  SOURCES, WEEKDAYS, addDays, ago, dayKey, diffDays, durationLabel, isActive, isOverdue, keyParts, longDate, reminderLabel, shortDate, timeStr, toMinutes, todayKey, weekStart,
 } from '../utils.js';
 
-function Sidebar({ allTasks, sources, filters, setFilters, onAdd, onConnections, stats, permission, onEnableNotifications }) {
+function Sidebar({ allTasks, sources, filters, setFilters, onAdd, onConnections, stats, permission, onEnableNotifications, helpOpen, onHideHelp, onShowHelp, onShowOverdue, onShowList }) {
   const order = ['moodle', 'teams', 'mel', 'manual'];
   const count = (k) => allTasks.filter((t) => t.source === k && !t.cancelled).length;
   const src = Object.fromEntries((sources || []).map((s) => [s.kind, s]));
@@ -15,10 +15,12 @@ function Sidebar({ allTasks, sources, filters, setFilters, onAdd, onConnections,
     <aside className="sidebar">
       <Logo sub={stats.program} />
       <button className="btn btn-primary btn-block" onClick={onAdd}><Icon name="plus" size={18} />Даалгавар нэмэх</button>
-      <div className="stats">
-        <div className="stat stat-red"><b>{stats.today}</b><span>Өнөөдөр</span></div>
-        <div className="stat stat-blue"><b>{stats.week}</b><span>Энэ 7 хоног</span></div>
+      <div className="stats stats-3">
+        <button className={`stat stat-danger ${stats.overdue ? '' : 'is-zero'}`} onClick={onShowOverdue} title="Хугацаа нь өнгөрсөн, дуусаагүй даалгавар"><b>{stats.overdue}</b><span>Хоцорсон</span></button>
+        <button className="stat stat-red" onClick={onShowList}><b>{stats.today}</b><span>Өнөөдөр</span></button>
+        <button className="stat stat-blue" onClick={onShowList}><b>{stats.week}</b><span>Энэ 7 хоног</span></button>
       </div>
+      {helpOpen && <HelpCard onClose={onHideHelp} />}
       <div className="week-progress">
         <div className="field-row"><strong>Энэ 7 хоногийн явц</strong><span className="link strong">{stats.weekDone}/{stats.weekTotal} дууссан</span></div>
         <div className="progress"><span style={{ width: `${stats.weekTotal ? (stats.weekDone / stats.weekTotal) * 100 : 0}%` }} /></div>
@@ -41,6 +43,7 @@ function Sidebar({ allTasks, sources, filters, setFilters, onAdd, onConnections,
         {['moodle', 'teams'].some((k) => src[k]?.status === 'error') && <small className="danger-text">Moodle синк алдаатай</small>}
         <button className="link strong" onClick={onConnections}>Холболт тохируулах →</button>
       </div>
+      {!helpOpen && <button className="link help-link" onClick={onShowHelp}><Icon name="info" size={15} />Хэрхэн ашиглах вэ?</button>}
       {permission !== 'granted' && permission !== 'unsupported' && (
         <div className="sync-card perm">
           <div className="sync-title"><Icon name="bell" size={15} />Мэдэгдэл унтраалттай</div>
@@ -110,9 +113,24 @@ function WeekView({ anchor, tasks, selected, setSelected, onOpen }) {
 function RightPanel({ tasks, selected, onToggle, onOpen, next, classes, onOpenClass, onShowSchedule }) {
   const dayTasks = tasks.filter((t) => dayKey(t.due) === selected && !t.cancelled).sort((a, b) => a.due.localeCompare(b.due));
   const upcoming = tasks.filter((t) => isActive(t) && new Date(t.due) > Date.now()).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 5);
+  const overdue = tasks.filter(isOverdue).sort((a, b) => a.due.localeCompare(b.due));
   return (
     <aside className="right-panel">
       <ReminderBanner task={next} compact onOpen={onOpen} />
+      {overdue.length > 0 && (
+        <div className="overdue-box">
+          <div className="panel-head"><strong className="danger-text">Хоцорсон ({overdue.length})</strong><small className="muted">хугацаа өнгөрсөн</small></div>
+          <ul className="day-list">
+            {overdue.slice(0, 4).map((t) => (
+              <li key={t.id} onClick={() => onOpen(t)}>
+                <Checkbox checked={t.done} label={`${t.title} дууссан`} onChange={() => onToggle(t)} />
+                <span className="bar" style={{ background: 'var(--red, #c62828)' }} />
+                <div className="task-main"><strong>{t.title}</strong><small className="muted">{shortDate(dayKey(t.due))} · {timeStr(t.due)} · {t.course}</small></div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       <TodayClasses classes={classes} onOpen={onOpenClass} onShowAll={onShowSchedule} />
       <div className="panel-head"><strong>{longDate(selected)}</strong><small className="muted">{dayTasks.length} даалгавар</small></div>
       {dayTasks.length === 0 && <p className="muted small pad-y">Энэ өдөр даалгавар алга.</p>}
@@ -193,14 +211,14 @@ export default function Desktop(props) {
     main = (
       <div className="main-inner">
         <div className="cal-head">
-          <h1>{view === '7 хоног' ? `${keyParts(weekStart(selected)).m}-р сарын ${keyParts(weekStart(selected)).d} – ${keyParts(addDays(weekStart(selected), 6)).d}` : `${month.y} оны ${month.m}-р сар`}</h1>
+          <h1>{view === 'Жагсаалт' ? 'Миний даалгаврууд' : view === '7 хоног' ? `${keyParts(weekStart(selected)).m}-р сарын ${keyParts(weekStart(selected)).d} – ${keyParts(addDays(weekStart(selected), 6)).d}` : `${month.y} оны ${month.m}-р сар`}</h1>
           {view !== 'Жагсаалт' && <>
             <button className="icon-btn outline" onClick={() => shiftMonth(-1)} aria-label="Өмнөх"><Icon name="chevronLeft" size={18} /></button>
             <button className="icon-btn outline" onClick={() => shiftMonth(1)} aria-label="Дараах"><Icon name="chevronRight" size={18} /></button>
             <button className="btn btn-outline btn-sm" onClick={goToday}>Өнөөдөр</button>
           </>}
           <div className="spacer" />
-          <label className="search"><Icon name="search" size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Даалгавар хайх" /></label>
+          <label className="search"><Icon name="search" size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Даалгавар, хичээлээр хайх" aria-label="Даалгавар хайх" /></label>
         </div>
         <div className="toolbar">
           <ViewSwitch view={view} setView={setView} />
@@ -215,7 +233,7 @@ export default function Desktop(props) {
 
   return (
     <div className="desktop">
-      <Sidebar {...props} onConnections={() => setPage('connections')} />
+      <Sidebar {...props} onConnections={() => setPage('connections')} onShowOverdue={() => { setPage('calendar'); setView('Жагсаалт'); setSearch(''); }} onShowList={() => { setPage('calendar'); setView('Жагсаалт'); }} />
       <main className="desk-main">{main}</main>
       {page !== 'connections' && <RightPanel tasks={allTasks.filter((t) => props.filters[t.source])} selected={selected} onToggle={onToggle} onOpen={onOpen} next={next} classes={classes} onOpenClass={onOpenClass} onShowSchedule={view === 'Хуваарь' ? null : () => { setPage('calendar'); setView('Хуваарь'); }} />}
     </div>

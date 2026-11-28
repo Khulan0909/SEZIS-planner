@@ -523,3 +523,33 @@ div.settings-list li { border-top: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+
+/* ---- Хэрэглэхэд хялбар болгох нэмэлтүүд ---- */
+.stats-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.stats .stat{border:0;font:inherit;text-align:left;cursor:pointer}
+.stats .stat:focus-visible{outline:3px solid var(--primary,#2f4fd8);outline-offset:2px}
+.stat-danger{background:#c62828;color:#fff}
+.stat-danger b,.stat-danger span{color:#fff}
+.stat-danger.is-zero{background:var(--gray-100,#f1f2f4)}
+.stat-danger.is-zero b,.stat-danger.is-zero span{color:var(--muted,#6b7280)}
+.help-card{border:1.5px solid var(--primary,#2f4fd8);background:color-mix(in srgb,var(--primary,#2f4fd8) 6%,#fff);border-radius:14px;padding:14px;margin:14px 0;display:flex;flex-direction:column;gap:10px}
+.help-head{display:flex;align-items:center;justify-content:space-between}
+.help-card ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.help-card li{display:flex;gap:10px;align-items:flex-start}
+.help-card li b{display:block;font-size:13.5px}
+.help-card li small{display:block;color:var(--muted,#6b7280);font-size:12.5px;line-height:1.4}
+.help-num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--primary,#2f4fd8);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.help-link{display:inline-flex;align-items:center;gap:6px;margin-top:12px}
+.mobile .help-card{margin:0 0 12px}
+.overdue-box{border:1.5px solid #f3c2c2;background:#fff6f6;border-radius:12px;padding:4px 10px 6px;margin:12px 0}
+.group-hint{font-weight:500;color:var(--muted,#6b7280);font-size:12px}
+.type-tag.doing{background:#fff4d6;color:#8a5a00}
+.status-group button.on.st-todo{background:#4b5563;color:#fff}
+.status-group button.on.st-doing{background:#d97706;color:#fff}
+.status-group button.on.st-done{background:#15803d;color:#fff}
+.sidebar > *{flex-shrink:0}
+.sidebar .help-card{margin:0}
+.stats-3{gap:8px}
+.stats-3 .stat{padding:10px 8px 8px}
+.stats-3 .stat b{font-size:22px}
+.stats-3 .stat span{font-size:11px;line-height:1.25}

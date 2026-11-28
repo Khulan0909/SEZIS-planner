@@ -1,6 +1,6 @@
 import Icon from '../icons.jsx';
 import { Badge, Checkbox, EmptyState, SourceTime } from './common.jsx';
-import { SOURCES, countdown, dayKey, groupLabel, timeStr, todayKey, shortDate } from '../utils.js';
+import { SOURCES, countdown, dayKey, groupLabel, statusOf, timeStr, todayKey, shortDate } from '../utils.js';
 
 // Утасны дизайн дээрх task карт
 export function TaskCard({ task, onToggle, onOpen }) {
@@ -11,7 +11,7 @@ export function TaskCard({ task, onToggle, onOpen }) {
       <span className="bar" style={{ background: s.color }} />
       <div className="task-main">
         <strong className="task-title">{task.title}{task._pending && <Icon name="clock" size={13} className="pending" />}</strong>
-        <small className="muted">{task.course}{task.type === 'exam' && <span className="type-tag">Шалгалт</span>}</small>
+        <small className="muted">{task.course}{task.type === 'exam' && <span className="type-tag">Шалгалт</span>}{statusOf(task) === 'doing' && <span className="type-tag doing">Хийгдэж байгаа</span>}</small>
         <span className="task-foot"><SourceTime task={task} /><Badge task={task} /></span>
       </div>
     </article>
@@ -22,7 +22,7 @@ export function GroupedList({ tasks, onToggle, onOpen, emptyText, refs }) {
   const today = todayKey();
   const groups = [];
   for (const t of tasks) {
-    const k = dayKey(t.due) < today ? 'overdue' : dayKey(t.due);
+    const k = (!t.done && !t.cancelled && new Date(t.due).getTime() < Date.now()) || dayKey(t.due) < today ? 'overdue' : dayKey(t.due);
     let g = groups.find((x) => x.key === k);
     if (!g) groups.push((g = { key: k, label: k === 'overdue' ? 'Хоцорсон' : groupLabel(k, today), items: [] }));
     g.items.push(t);
@@ -32,7 +32,7 @@ export function GroupedList({ tasks, onToggle, onOpen, emptyText, refs }) {
     <div className="groups">
       {groups.map((g) => (
         <section key={g.key} className="group" ref={(el) => refs && (refs.current[g.key] = el)}>
-          <h3 className={g.key === 'overdue' ? 'danger-text' : ''}>{g.label}</h3>
+          <h3 className={g.key === 'overdue' ? 'danger-text' : ''}>{g.label}{g.key === 'overdue' && <small className="group-hint"> · хугацаа нь өнгөрсөн, дуусаагүй {g.items.length}</small>}</h3>
           {g.items.map((t) => <TaskCard key={t.id} task={t} onToggle={onToggle} onOpen={onOpen} />)}
         </section>
       ))}
