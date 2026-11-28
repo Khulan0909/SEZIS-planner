@@ -9,6 +9,7 @@ function validate(mode, f) {
   const e = {};
   if (mode === 'register' && !f.name.trim()) e.name = 'Нэрээ оруулна уу';
   if (mode !== 'reset' && !EMAIL_RE.test(f.email.trim())) e.email = 'И-мэйл хаяг дутуу байна. Жишээ нь: b23fa0000@ufe.edu.mn';
+  else if (mode === 'register' && !/@(ufe|ufenu)\.edu\.mn$/i.test(f.email.trim())) e.email = 'Зөвхөн СЭЗИС-ийн и-мэйлээр бүртгүүлнэ (…@ufe.edu.mn)';
   if (mode !== 'forgot' && f.password.length < 8) e.password = 'Нууц үг хамгийн багадаа 8 тэмдэгт байна';
   return e;
 }

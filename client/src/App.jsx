@@ -222,7 +222,11 @@ export default function App() {
     LS.set('sr_user', r.user);
     setUser(r.user);
   }
-  function logout() { clearSession(); setUser(null); saveTasks([]); saveClasses([]); }
+  function logout() {
+    clearSession(); setUser(null); saveTasks([]); saveClasses([]);
+    setSources([]); LS.set('sr_sources', []); setServerNotifs([]); setLocalNotifs([]); LS.set('sr_local_notifs', []);
+    setModal(null); setClassModal(null); setPage('calendar'); setTab('list');
+  }
 
   // ---- сануулга (FR-10–13, FR-19, FR-23) ----
   const notifyOS = useCallback(async (title, body, task) => {
@@ -352,7 +356,7 @@ export default function App() {
     user, tasks: visible, allTasks: tasks, sources, filters, setFilters, search, setSearch, onOpen: openTask, onToggle: (t) => toggle(t),
     onAdd, next, stats, month, setMonth, selected, setSelected, connections, unread, bellOpen, bellPanel, onBell: openBell,
     permission, onEnableNotifications: enableNotifications,
-    helpOpen, onHideHelp: hideHelp, onShowHelp: () => setHelpOpen(true),
+    helpOpen, onHideHelp: hideHelp, onShowHelp: () => setHelpOpen(true), onLogout: logout,
     classes, schedDay, setSchedDay,
     onOpenClass: (c) => setClassModal({ cls: c }),
     onAddClass: (defaults) => setClassModal({ cls: null, defaults }),

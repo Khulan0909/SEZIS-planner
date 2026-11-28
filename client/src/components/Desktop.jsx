@@ -6,7 +6,7 @@ import {
   SOURCES, WEEKDAYS, addDays, ago, dayKey, diffDays, durationLabel, isActive, isOverdue, keyParts, longDate, reminderLabel, shortDate, timeStr, toMinutes, todayKey, weekStart,
 } from '../utils.js';
 
-function Sidebar({ allTasks, sources, filters, setFilters, onAdd, onConnections, stats, permission, onEnableNotifications, helpOpen, onHideHelp, onShowHelp, onShowOverdue, onShowList }) {
+function Sidebar({ user, onLogout, allTasks, sources, filters, setFilters, onAdd, onConnections, stats, permission, onEnableNotifications, helpOpen, onHideHelp, onShowHelp, onShowOverdue, onShowList }) {
   const order = ['moodle', 'teams', 'mel', 'manual'];
   const count = (k) => allTasks.filter((t) => t.source === k && !t.cancelled).length;
   const src = Object.fromEntries((sources || []).map((s) => [s.kind, s]));
@@ -44,6 +44,12 @@ function Sidebar({ allTasks, sources, filters, setFilters, onAdd, onConnections,
           <button className="link strong" onClick={onEnableNotifications} disabled={permission === 'denied'}>{permission === 'denied' ? 'Хөтчийн тохиргооноос зөвшөөрнө үү' : 'Идэвхжүүлэх →'}</button>
         </div>
       )}
+      <div className="spacer-v" />
+      <div className="user-box">
+        <span className="avatar" aria-hidden="true">{(user?.name || '?').trim().charAt(0).toUpperCase()}</span>
+        <span className="user-meta"><b>{user?.name}</b><small>{user?.email}</small></span>
+        <button className="icon-btn ghost sm" onClick={onLogout} aria-label="Гарах" title="Гарах"><Icon name="logout" size={17} /></button>
+      </div>
     </aside>
   );
 }
@@ -252,7 +258,7 @@ export default function Desktop(props) {
         <div className="view-fade" key={view}>
         {view === 'Сар' && <MonthGrid month={month} tasks={tasks} selected={selected} setSelected={setSelected} onOpen={onOpen} />}
         {view === '7 хоног' && <WeekView anchor={selected} tasks={tasks} selected={selected} setSelected={setSelected} onOpen={onOpen} />}
-        {view === 'Жагсаалт' && <div className="list-wrap">{search && tasks.length === 0 ? <EmptyState title="Илэрц олдсонгүй" text={`«${search}» гэсэн даалгавар алга.`} /> : <GroupedList tasks={tasks.filter(isActive).sort((a, b) => a.due.localeCompare(b.due))} onToggle={onToggle} onOpen={onOpen} />}</div>}
+        {view === 'Жагсаалт' && <div className="list-wrap">{allTasks.length === 0 ? <EmptyState title="Эхний даалгавраа нэмээрэй" text="Хичээлийн даалгавар, шалгалтаа нэмбэл хугацаагаар нь эрэмбэлж, дуусахаас өмнө сануулна." action={<button className="btn btn-primary btn-sm" onClick={props.onAdd}><Icon name="plus" size={15} />Даалгавар нэмэх</button>} /> : search && tasks.length === 0 ? <EmptyState title="Илэрц олдсонгүй" text={`«${search}» гэсэн даалгавар алга.`} /> : <GroupedList tasks={tasks.filter(isActive).sort((a, b) => a.due.localeCompare(b.due))} onToggle={onToggle} onOpen={onOpen} />}</div>}
         </div>
       </div>
     );

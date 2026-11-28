@@ -78,11 +78,14 @@ export default function Mobile(props) {
                   <small className="muted">{WEEKDAYS[p.wd]}, {p.m}-р сарын {p.d}</small>
                   <h1>Сайн уу, {user.name}</h1>
                 </div>
+                <div className="m-head-actions">
+                <button className="icon-btn outline" onClick={props.onLogout} aria-label="Гарах" title="Гарах"><Icon name="logout" size={19} /></button>
                 <div className="bell-wrap">
                   <button className="icon-btn outline bell" onClick={onBell} aria-label="Мэдэгдэл">
                     <Icon name="bell" size={20} />{unread > 0 && <i className="bell-dot" />}
                   </button>
                   {bellOpen && bellPanel}
+                </div>
                 </div>
               </header>
               <WeekStrip tasks={allTasks} selected={selected} onPick={pick} />
