@@ -14,9 +14,8 @@ function Sidebar({ user, onLogout, allTasks, sources, filters, setFilters, onAdd
     <aside className="sidebar">
       <Logo sub={stats.program} />
       <button className="btn btn-primary btn-block" onClick={onAdd}><Icon name="plus" size={18} />Даалгавар нэмэх</button>
-      <div className="stats stats-3">
+      <div className="stats stats-2">
         <button className={`stat stat-danger ${stats.overdue ? '' : 'is-zero'}`} onClick={onShowOverdue} title="Хугацаа нь өнгөрсөн, дуусаагүй даалгавар"><b>{stats.overdue}</b><span>Хоцорсон</span></button>
-        <button className="stat stat-red" onClick={onShowList}><b>{stats.today}</b><span>Өнөөдөр</span></button>
         <button className="stat stat-blue" onClick={onShowList}><b>{stats.week}</b><span>Энэ 7 хоног</span></button>
       </div>
       {helpOpen && <HelpCard onClose={onHideHelp} />}

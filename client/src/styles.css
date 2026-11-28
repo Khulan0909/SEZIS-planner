@@ -668,3 +668,5 @@ button,.btn,.ev-card,.m2-cell,.rp-list li,.task-card,.stat{transition:background
 .platform-group button{border:1px solid var(--border);background:#fff;height:46px;font-size:13px;padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status-group button{height:46px}
 @media (max-width:520px){.platform-group{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stats-2{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.stats-2 .stat{padding:12px 12px 10px}
