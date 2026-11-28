@@ -5,7 +5,7 @@ import { EmptyState, HelpCard } from './common.jsx';
 import { MobileSchedule, NextClassStrip } from './Schedule.jsx';
 import { SOURCES, WEEKDAYS_SHORT, WEEKDAYS, addDays, dayKey, isActive, keyParts, longDate, todayKey, weekStart } from '../utils.js';
 
-const TABS = [['list', 'list', 'Жагсаалт'], ['schedule', 'timetable', 'Хуваарь'], ['calendar', 'calendar', 'Хуанли'], ['done', 'check', 'Дууссан'], ['connections', 'link', 'Холболт']];
+const TABS = [['list', 'list', 'Жагсаалт'], ['schedule', 'timetable', 'Хуваарь'], ['calendar', 'calendar', 'Хуанли'], ['done', 'check', 'Дууссан']];
 
 function WeekStrip({ tasks, selected, onPick }) {
   const today = todayKey();
@@ -69,7 +69,7 @@ export default function Mobile(props) {
 
   return (
     <div className="mobile">
-      {tab === 'connections' ? props.connections : (
+      {(
         <div className="m-scroll">
           {tab === 'list' && (
             <>
@@ -117,7 +117,7 @@ export default function Mobile(props) {
           )}
         </div>
       )}
-      {tab !== 'connections' && (
+      {(
         <button className="fab" onClick={tab === 'schedule' ? () => onAddClass({ day: schedDay }) : onAdd} aria-label={tab === 'schedule' ? 'Хичээл нэмэх' : 'Даалгавар нэмэх'}><Icon name="plus" size={28} /></button>
       )}
       <nav className="tabbar">

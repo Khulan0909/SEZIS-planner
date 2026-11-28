@@ -6,7 +6,7 @@ import {
   SOURCES, WEEKDAYS, addDays, ago, dayKey, diffDays, durationLabel, isActive, isOverdue, keyParts, longDate, reminderLabel, shortDate, timeStr, toMinutes, todayKey, weekStart,
 } from '../utils.js';
 
-function Sidebar({ user, onLogout, allTasks, sources, filters, setFilters, onAdd, onConnections, stats, permission, onEnableNotifications, helpOpen, onHideHelp, onShowHelp, onShowOverdue, onShowList }) {
+function Sidebar({ user, onLogout, allTasks, sources, filters, setFilters, onAdd, stats, permission, onEnableNotifications, helpOpen, onHideHelp, onShowHelp, onShowOverdue, onShowList }) {
   const order = ['moodle', 'teams', 'mel', 'manual'];
   const count = (k) => allTasks.filter((t) => t.source === k && !t.cancelled).length;
   const src = Object.fromEntries((sources || []).map((s) => [s.kind, s]));
@@ -35,7 +35,6 @@ function Sidebar({ user, onLogout, allTasks, sources, filters, setFilters, onAdd
           </li>
         ))}
       </ul>
-      <button className="link side-link" onClick={onConnections}><Icon name="link" size={15} />Холболт тохируулах</button>
       {!helpOpen && <button className="link help-link" onClick={onShowHelp}><Icon name="info" size={15} />Хэрхэн ашиглах вэ?</button>}
       {permission !== 'granted' && permission !== 'unsupported' && (
         <div className="sync-card perm">
@@ -203,8 +202,7 @@ export default function Desktop(props) {
   const goToday = () => { const p = keyParts(today); setMonth({ y: p.y, m: p.m }); setSelected(today); };
 
   let main;
-  if (page === 'connections') main = props.connections;
-  else if (page === 'done') {
+  if (page === 'done') {
     main = (
       <div className="main-inner">
         <div className="cal-head"><button className="icon-btn outline" onClick={() => setPage('calendar')} aria-label="Буцах"><Icon name="chevronLeft" size={18} /></button><h1>Дууссан</h1></div>
@@ -266,9 +264,9 @@ export default function Desktop(props) {
 
   return (
     <div className="desktop">
-      <Sidebar {...props} onConnections={() => setPage('connections')} onShowOverdue={() => { setPage('calendar'); setView('Жагсаалт'); setSearch(''); }} onShowList={() => { setPage('calendar'); setView('Жагсаалт'); }} />
+      <Sidebar {...props} onShowOverdue={() => { setPage('calendar'); setView('Жагсаалт'); setSearch(''); }} onShowList={() => { setPage('calendar'); setView('Жагсаалт'); }} />
       <main className="desk-main">{main}</main>
-      {page !== 'connections' && <RightPanel tasks={allTasks.filter((t) => props.filters[t.source])} selected={selected} onToggle={onToggle} onOpen={onOpen} next={next} classes={classes} onOpenClass={onOpenClass} showDay={view === 'Сар' || view === '7 хоног'} onShowSchedule={view === 'Хуваарь' ? null : () => { setPage('calendar'); setView('Хуваарь'); }} />}
+      {<RightPanel tasks={allTasks.filter((t) => props.filters[t.source])} selected={selected} onToggle={onToggle} onOpen={onOpen} next={next} classes={classes} onOpenClass={onOpenClass} showDay={view === 'Сар' || view === '7 хоног'} onShowSchedule={view === 'Хуваарь' ? null : () => { setPage('calendar'); setView('Хуваарь'); }} />}
     </div>
   );
 }

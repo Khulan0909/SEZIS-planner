@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Login from './components/Login.jsx';
 import Desktop from './components/Desktop.jsx';
 import Mobile from './components/Mobile.jsx';
-import Connections from './components/Connections.jsx';
 import TaskModal from './components/TaskModal.jsx';
 import ClassModal from './components/ClassModal.jsx';
 import { ImportDialog } from './components/Schedule.jsx';
@@ -344,17 +343,10 @@ export default function App() {
 
   const openTask = (t) => setModal({ task: t });
   const onAdd = () => setModal({ task: null, date: isDesktop && selected >= today ? selected : undefined });
-  const connections = (
-    <Connections
-      sources={sources} settings={settings} user={user} online={online}
-      onBack={() => (isDesktop ? setPage('calendar') : setTab('list'))}
-      onChanged={load} onSettings={updateSettings} onLogout={logout} toast={showToast}
-    />
-  );
   const bellPanel = <NotificationsPanel items={notifs} permission={permission} onEnable={enableNotifications} onClose={() => setBellOpen(false)} />;
   const common = {
     user, tasks: visible, allTasks: tasks, sources, filters, setFilters, search, setSearch, onOpen: openTask, onToggle: (t) => toggle(t),
-    onAdd, next, stats, month, setMonth, selected, setSelected, connections, unread, bellOpen, bellPanel, onBell: openBell,
+    onAdd, next, stats, month, setMonth, selected, setSelected, unread, bellOpen, bellPanel, onBell: openBell,
     permission, onEnableNotifications: enableNotifications,
     helpOpen, onHideHelp: hideHelp, onShowHelp: () => setHelpOpen(true), onLogout: logout,
     classes, schedDay, setSchedDay,
