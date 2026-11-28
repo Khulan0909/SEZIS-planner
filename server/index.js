@@ -1,8 +1,11 @@
 // StudyRemind — backend (Node.js, гадны сангүй)
 // Ажиллуулах: node server/index.js   →  http://localhost:3000
 
+require('./env');
+
 // Node 22.5–22.12 дээр node:sqlite-д флаг хэрэгтэй тул өөрийгөө флагтай дахин эхлүүлнэ.
 (function ensureSqliteFlag() {
+  if (process.env.SUPABASE_URL && (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY)) return; // Supabase горимд SQLite хэрэггүй
   try { require('node:sqlite'); return; } catch (_) { /* доор шалгана */ }
   const [maj, min] = process.versions.node.split('.').map(Number);
   const supports = maj > 22 || (maj === 22 && min >= 5);
@@ -130,7 +133,7 @@ const route = (method, pattern, handler, { auth = true } = {}) => {
 
 const attemptsByEmail = new Map(); // бүртгэлгүй и-мэйлийн оролдлого
 
-route('GET', '/api/health', (req, res) => send(res, 200, { ok: true, db: db.kind }), { auth: false });
+route('GET', '/api/health', (req, res) => send(res, 200, { ok: true, db: db.kind, pendingWrites: db.pendingCount() }), { auth: false });
 
 route('POST', '/api/auth/register', async (req, res, { body }) => {
   const name = String(body.name || '').trim();
@@ -498,9 +501,26 @@ setInterval(async () => {
   }
 }, 60e3).unref();
 
-seedDemo();
-server.listen(PORT, () => {
-  console.log(`\nStudyRemind ажиллаж байна → http://localhost:${PORT}`);
-  console.log(`Өгөгдлийн сан: ${db.kind === 'sqlite' ? 'SQLite (data/studyremind.db)' : 'JSON (data/studyremind.json)'}`);
-  console.log('Демо нэвтрэх: namjaa@example.mn / password123\n');
-});
+const DB_LABEL = { supabase: `Supabase (${process.env.SUPABASE_URL})`, sqlite: 'SQLite (data/studyremind.db)', json: 'JSON (data/studyremind.json)' };
+
+db.ready()
+  .then(() => {
+    seedDemo();
+    server.listen(PORT, () => {
+      console.log(`\nStudyRemind ажиллаж байна → http://localhost:${PORT}`);
+      console.log(`Өгөгдлийн сан: ${DB_LABEL[db.kind]}`);
+      console.log('Демо нэвтрэх: namjaa@example.mn / password123\n');
+    });
+  })
+  .catch((e) => {
+    console.error(`\nӨгөгдлийн сантай холбогдож чадсангүй:\n  ${e.message}\n`);
+    process.exit(1);
+  });
+
+// Унтрахаас өмнө Supabase руу илгээгээгүй өөрчлөлтийг дуусгана
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, async () => {
+    if (db.pendingCount()) { console.log('Өөрчлөлтүүдийг хадгалж байна...'); await db.drain(); }
+    process.exit(0);
+  });
+}

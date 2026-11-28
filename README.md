@@ -39,6 +39,25 @@ npm run dev          # эсвэл: node server/index.js
 
 Moodle → Хуанли → **Import or export calendars** → **Export calendar** → «All courses» болон «Recent and next 60 days» сонгоод **Get calendar URL** дарна. Гарсан холбоосыг апп-ын «Холболт» хэсэгт буулгана.
 
+## Supabase-тэй холбох
+
+Тохируулаагүй үед апп өгөгдлөө `data/studyremind.db` (SQLite) файлд хадгална. Supabase тохируулбал өгөгдөл Supabase Postgres-д хадгалагдана. Ингэснээр Render зэрэг серверт дахин асахад өгөгдөл устахгүй.
+
+1. https://supabase.com дээр шинэ төсөл үүсгэнэ.
+2. **SQL Editor → New query** руу орж `supabase/schema.sql` файлыг бүтнээр нь буулгаад **Run** дарна. 6 хүснэгт үүснэ.
+3. `.env.example` файлыг `.env` нэрээр хуулж бөглөнө:
+   - `SUPABASE_URL` — Project Settings → Data API → Project URL
+   - `SUPABASE_SECRET_KEY` — Project Settings → API Keys → Secret key (`sb_secret_...`)
+   - `SESSION_SECRET` — `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
+4. (Заавал биш) Одоо байгаа SQLite өгөгдлөө хуулах: `npm run migrate`
+5. `npm run dev` — терминалд «Өгөгдлийн сан: Supabase (...)» гэж гарна.
+
+**Render дээр:** Environment хэсэгт `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SESSION_SECRET`, `NODE_VERSION=22`-ийг нэмнэ.
+
+**Аюулгүй байдал:** Secret key нь бүх хүснэгтэд бүрэн эрхтэй. Зөвхөн `.env`-д болон серверт хадгална, GitHub болон хөтөч рүү гаргахгүй. Хүснэгтүүдэд RLS асаалттай бөгөөд policy байхгүй тул publishable/anon түлхүүрээр хандах боломжгүй.
+
+**Хязгаарлалт:** Сервер асахдаа бүх өгөгдлийг санах ойд ачаалдаг тул нэг серверийн инстанцаар ажиллана (сургалтын төсөл, хэдэн зуун хэрэглэгчид хангалттай).
+
 ### Хичээлийн хуваарийн CSV жишээ
 
 ```csv
@@ -94,6 +113,3 @@ node server/index.js # өөр терминалд
 - **И-мэйл суваг:** тохиргоо хадгалагдах ч SMTP тохируулаагүй тул и-мэйл илгээгдэхгүй. Нууц үг сэргээх холбоос серверийн терминалд хэвлэгдэнэ.
 - **Сануулга:** хөтөч (эсвэл суулгасан PWA) нээлттэй үед ирнэ. Хөтөч бүрэн хаалттай үед push мэдэгдэл авахын тулд Web Push (VAPID) серверийг нэмэх шаардлагатай.
 - Өгөгдлийг цэвэрлэх бол серверийг зогсоогоод `data/` фолдерыг устгана. Дараагийн асаалтаар демо өгөгдөл дахин үүснэ.
-#   s t u d y r e m i n d  
- #   S E Z I S - p l a n n e r  
- 

@@ -3,11 +3,16 @@ const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 
-const SECRET_FILE = path.join(process.env.DATA_DIR || path.join(__dirname, '..', 'data'), '.secret');
-let SECRET;
-try { SECRET = fs.readFileSync(SECRET_FILE, 'utf8'); } catch (_) {
-  SECRET = crypto.randomBytes(32).toString('hex');
-  fs.writeFileSync(SECRET_FILE, SECRET);
+// .env-д SESSION_SECRET байвал түүнийг ашиглана (Render зэрэг файл хадгалдаггүй орчинд заавал).
+// Үгүй бол data/.secret файлд үүсгэж хадгална.
+let SECRET = process.env.SESSION_SECRET || '';
+if (!SECRET) {
+  const dir = process.env.DATA_DIR || path.join(__dirname, '..', 'data');
+  const SECRET_FILE = path.join(dir, '.secret');
+  try { SECRET = fs.readFileSync(SECRET_FILE, 'utf8'); } catch (_) {
+    SECRET = crypto.randomBytes(32).toString('hex');
+    try { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(SECRET_FILE, SECRET); } catch (_) { /* зөвхөн санах ойд */ }
+  }
 }
 
 function hashPassword(password, salt = crypto.randomBytes(16).toString('hex')) {
