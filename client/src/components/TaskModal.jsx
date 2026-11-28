@@ -55,7 +55,7 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
         <header className="modal-head">
           <div>
             <h2 id="tm-title">{isNew ? 'Даалгавар нэмэх' : synced ? 'Даалгаврын дэлгэрэнгүй' : 'Даалгавар засах'}</h2>
-            <p className="muted">{isNew ? 'Нэр, хугацаа, аль платформын даалгавар болохыг оруулна уу' : 'Даалгаврын мэдээллийг засах'}</p>
+            <p className="muted">{isNew ? 'Нэр, хугацаа, илгээх талбараа оруулна уу' : 'Даалгаврын мэдээллийг засах'}</p>
           </div>
           <button className="icon-btn" onClick={onClose} aria-label="Хаах"><Icon name="x" size={20} /></button>
         </header>
@@ -96,8 +96,8 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
           </div>
 
           <div className="field">
-            <span>Платформ (эх сурвалж)</span>
-            <div className="type-group platform-group" role="radiogroup" aria-label="Платформ">
+            <span>Илгээх талбар</span>
+            <div className="type-group platform-group" role="radiogroup" aria-label="Илгээх талбар">
               {['moodle', 'teams', 'mel', 'manual'].map((k) => (
                 <button key={k} type="button" role="radio" aria-checked={source === k} className={source === k ? 'on' : ''} style={source === k ? { background: SOURCES[k].tint, color: SOURCES[k].color, borderColor: SOURCES[k].color } : undefined} onClick={() => setSource(k)}>
                   <i style={{ background: SOURCES[k].color }} />{SOURCES[k].short}
@@ -132,23 +132,6 @@ export default function TaskModal({ task, settings, courses, defaultDate, onSave
             </div>
           </div>
 
-          <div className="field">
-            <div className="field-row"><span>Хийх алхмууд (checklist)</span><small className="muted">{doneSteps}/{checklist.length} дууссан</small></div>
-            <div className="progress"><span style={{ width: `${checklist.length ? (doneSteps / checklist.length) * 100 : 0}%` }} /></div>
-            <ul className="checklist">
-              {checklist.map((c) => (
-                <li key={c.id}>
-                  <Checkbox checked={c.done} label={c.text} onChange={(v) => setChecklist(checklist.map((x) => (x.id === c.id ? { ...x, done: v } : x)))} />
-                  <span className={c.done ? 'struck' : ''}>{c.text}</span>
-                  <button className="icon-btn ghost sm" aria-label="Алхам устгах" onClick={() => setChecklist(checklist.filter((x) => x.id !== c.id))}><Icon name="x" size={14} /></button>
-                </li>
-              ))}
-              <li className="add-step">
-                <Icon name="plus" size={16} />
-                <input value={newStep} onChange={(e) => setNewStep(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter') { e.preventDefault(); addStep(); } }} placeholder="Алхам нэмэх" />
-              </li>
-            </ul>
-          </div>
         </div>
 
         <footer className="modal-foot">

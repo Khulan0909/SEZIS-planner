@@ -99,7 +99,7 @@ export default function Login({ onLoggedIn }) {
           {mode === 'register' && (
             <label className="field">
               <span>Нэр</span>
-              <input className={fields.name ? 'invalid' : ''} value={f.name} onChange={set('name')} placeholder="Намжаа" autoComplete="name" />
+              <input className={fields.name ? 'invalid' : ''} value={f.name} onChange={set('name')} placeholder="Овог нэр" autoComplete="name" />
               {fields.name && <small className="field-error">{fields.name}</small>}
             </label>
           )}
@@ -143,7 +143,7 @@ export default function Login({ onLoggedIn }) {
             {mode === 'register' && <>Бүртгэлтэй юу? <button type="button" className="link strong" onClick={() => switchMode('login')}>Нэвтрэх</button></>}
             {(mode === 'forgot' || mode === 'reset') && <button type="button" className="link strong" onClick={() => switchMode('login')}>← Нэвтрэх рүү буцах</button>}
           </p>
-          {mode === 'login' && <p className="demo-hint">Демо: namjaa@example.mn / password123</p>}
+          {mode === 'login' && <p className="demo-hint">Демо: oyutan@ufe.edu.mn / password123</p>}
         </form>
       </main>
     </div>

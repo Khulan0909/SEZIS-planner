@@ -114,21 +114,27 @@ async function createUserData(user, { demo }) {
   await db.putMany('tasks', tasks);
 }
 
+const DEMO_EMAIL = 'oyutan@ufe.edu.mn';
+
 async function seedDemo() {
-  const exists = (await db.all('users')).find((u) => u.email === 'namjaa@example.mn');
+  const users = await db.all('users');
+  // Хуучин «Намжаа» демо хэрэглэгчийг «Оюутан» болгож шинэчилнэ
+  const old = users.find((u) => u.email === 'namjaa@example.mn');
+  if (old && !users.some((u) => u.email === DEMO_EMAIL)) { old.name = 'Оюутан'; old.email = DEMO_EMAIL; await db.put('users', old); }
+  const exists = old || users.find((u) => u.email === DEMO_EMAIL);
   if (exists) {
     // Хуучин өгөгдлийн санд хуваарь байхгүй бол демо хуваарийг нэмнэ
     if (!(await db.all('classes', exists.id)).length) await addDemoClasses(exists.id);
     return;
   }
   const { salt, hash } = hashPassword('password123');
-  const id = 'demo-namjaa'; // тогтмол id — зэрэг асах үед давхардахгүй
+  const id = 'demo-oyutan'; // тогтмол id — зэрэг асах үед давхардахгүй
   const user = await db.put('users', {
-    id, userId: id, name: 'Намжаа', email: 'namjaa@example.mn', program: 'МС · 1-р курс',
+    id, userId: id, name: 'Оюутан', email: DEMO_EMAIL, program: 'МС · 1-р курс',
     salt, hash, failed: 0, lockedUntil: null, createdAt: new Date().toISOString(),
   });
   await createUserData(user, { demo: true });
-  console.log('Демо хэрэглэгч үүслээ: namjaa@example.mn / password123');
+  console.log(`Демо хэрэглэгч үүслээ: ${DEMO_EMAIL} / password123`);
 }
 
 module.exports = { seedDemo, createUserData, teamsMockAssignments, DEFAULT_SETTINGS, ubAt };

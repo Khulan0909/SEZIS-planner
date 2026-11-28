@@ -24,7 +24,7 @@ function Sidebar({ user, onLogout, allTasks, sources, filters, setFilters, onAdd
         <div className="field-row"><strong>Энэ 7 хоногийн явц</strong><span className="link strong">{stats.weekDone}/{stats.weekTotal} дууссан</span></div>
         <div className="progress"><span style={{ width: `${stats.weekTotal ? (stats.weekDone / stats.weekTotal) * 100 : 0}%` }} /></div>
       </div>
-      <div className="side-label">ЭХ СУРВАЛЖ <small>· платформоор шүүх</small></div>
+      <div className="side-label">ИЛГЭЭХ ТАЛБАР</div>
       <ul className="src-filter">
         {order.map((k) => (
           <li key={k}>
@@ -202,14 +202,7 @@ export default function Desktop(props) {
   const goToday = () => { const p = keyParts(today); setMonth({ y: p.y, m: p.m }); setSelected(today); };
 
   let main;
-  if (page === 'done') {
-    main = (
-      <div className="main-inner">
-        <div className="cal-head"><button className="icon-btn outline" onClick={() => setPage('calendar')} aria-label="Буцах"><Icon name="chevronLeft" size={18} /></button><h1>Дууссан</h1></div>
-        <div className="list-wrap"><DoneList tasks={allTasks} onToggle={onToggle} onOpen={onOpen} /></div>
-      </div>
-    );
-  } else if (view === 'Хуваарь') {
+  if (view === 'Хуваарь') {
     main = (
       <div className="main-inner">
         <div className="cal-head">
@@ -251,7 +244,6 @@ export default function Desktop(props) {
         </div>
         <div className="toolbar">
           <ViewSwitch view={view} setView={setView} />
-          <button className="link" onClick={() => setPage('done')}>Дууссан даалгаврууд →</button>
         </div>
         <div className="view-fade" key={view}>
         {view === 'Сар' && <MonthGrid month={month} tasks={tasks} selected={selected} setSelected={setSelected} onOpen={onOpen} />}

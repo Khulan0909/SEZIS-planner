@@ -5,7 +5,7 @@ import { EmptyState, HelpCard } from './common.jsx';
 import { MobileSchedule, NextClassStrip } from './Schedule.jsx';
 import { SOURCES, WEEKDAYS_SHORT, WEEKDAYS, addDays, dayKey, isActive, keyParts, longDate, todayKey, weekStart } from '../utils.js';
 
-const TABS = [['list', 'list', 'Жагсаалт'], ['schedule', 'timetable', 'Хуваарь'], ['calendar', 'calendar', 'Хуанли'], ['done', 'check', 'Дууссан']];
+const TABS = [['list', 'list', 'Жагсаалт'], ['schedule', 'timetable', 'Хуваарь'], ['calendar', 'calendar', 'Хуанли']];
 
 function WeekStrip({ tasks, selected, onPick }) {
   const today = todayKey();
@@ -107,12 +107,6 @@ export default function Mobile(props) {
             <>
               <header className="m-head"><h1>Хуанли</h1></header>
               <div className="m-body"><MobileCalendar {...props} tasks={allTasks} /></div>
-            </>
-          )}
-          {tab === 'done' && (
-            <>
-              <header className="m-head"><h1>Дууссан</h1></header>
-              <div className="m-body"><DoneList tasks={allTasks} onToggle={onToggle} onOpen={onOpen} /></div>
             </>
           )}
         </div>

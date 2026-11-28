@@ -16,7 +16,7 @@ npm run dev          # эсвэл: node server/index.js
 - **Windows:** `start.bat` файлыг давхар товшино, эсвэл PowerShell дээр төслийн хавтсанд орж `npm run dev` гэж бичнэ.
 - **Mac:** Finder дээр `start.command` файлыг давхар товшино (анх удаа: баруун товч → Open).
 
-**Демо данс:** `namjaa@example.mn` / `password123`
+**Демо данс:** `oyutan@ufe.edu.mn` / `password123`
 
 Утасны харагдацыг шалгах: Chrome → DevTools → Toggle device toolbar (⌘⇧M), эсвэл цонхоо 1024 px-ээс нарийн болгоно. Утаснаасаа нээх бол утас, компьютер нэг Wi-Fi-д байхад `http://<компьютерийн-IP>:3000` хаягаар орно.
 

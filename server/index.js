@@ -32,7 +32,7 @@ init()
     server.listen(PORT, () => {
       console.log(`\nStudyRemind ажиллаж байна → http://localhost:${PORT}`);
       console.log(`Өгөгдлийн сан: ${DB_LABEL[db.kind]}`);
-      console.log('Демо нэвтрэх: namjaa@example.mn / password123\n');
+      console.log('Демо нэвтрэх: oyutan@ufe.edu.mn / password123\n');
     });
   })
   .catch((e) => {
