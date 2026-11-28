@@ -159,6 +159,7 @@ function DayClasses({ list, classes, onOpen, compact }) {
 export function TodayClasses({ classes, onOpen, onShowAll }) {
   const { wd } = nowUb();
   const list = classes.filter((c) => c.day === wd);
+  if (!list.length) return null;
   return (
     <section className="today-classes">
       <div className="panel-head"><strong>Өнөөдрийн хичээл</strong>{onShowAll && <button className="link" onClick={onShowAll}>Хуваарь →</button>}</div>

@@ -64,25 +64,43 @@ function Chip({ task, onOpen }) {
   );
 }
 
+// Сарын хуанли — нүд бүрт эхний 2 даалгавар карт хэлбэрээр, бусад нь «+N бусад»
+function EventCard({ task, onOpen }) {
+  const s = SOURCES[task.source];
+  const late = isOverdue(task);
+  return (
+    <button className={`ev-card ${task.done || task.cancelled ? 'is-done' : ''} ${late ? 'is-late' : ''}`} onClick={(e) => { e.stopPropagation(); onOpen(task); }} title={task.title}>
+      <span className="ev-card-title"><i style={{ background: late ? 'var(--red, #c62828)' : s.color }} />{task.title}</span>
+      <span className="ev-card-time">{timeStr(task.due)} · {s.short}</span>
+    </button>
+  );
+}
+
 function MonthGrid({ month, tasks, selected, setSelected, onOpen }) {
   const first = `${month.y}-${String(month.m).padStart(2, '0')}-01`;
   const start = weekStart(first);
   const today = todayKey();
   const byDay = {};
-  for (const t of tasks) (byDay[dayKey(t.due)] ||= []).push(t);
-  const days = Array.from({ length: 42 }, (_, i) => addDays(start, i));
+  for (const t of tasks) if (!t.cancelled) (byDay[dayKey(t.due)] ||= []).push(t);
+  // Сарын сүүлийн долоо хоног хүртэл л харуулна (5 эсвэл 6 мөр)
+  const lastDay = addDays(`${month.m === 12 ? month.y + 1 : month.y}-${String(month.m === 12 ? 1 : month.m + 1).padStart(2, '0')}-01`, -1);
+  const rows = Math.ceil((diffDays(start, lastDay) + 1) / 7);
+  const days = Array.from({ length: rows * 7 }, (_, i) => addDays(start, i));
   return (
-    <div className="month card">
-      <div className="month-head">{WEEKDAYS.map((w) => <div key={w}>{w}</div>)}</div>
-      <div className="month-grid">
+    <div className="month2">
+      <div className="month2-head">{WEEKDAYS.map((w) => <div key={w}>{w}</div>)}</div>
+      <div className="month2-grid" style={{ gridTemplateRows: `repeat(${rows}, minmax(104px, auto))` }}>
         {days.map((k) => {
           const p = keyParts(k);
           const list = (byDay[k] || []).sort((a, b) => a.due.localeCompare(b.due));
+          const cls = ['m2-cell', p.m !== month.m && 'out', k === selected && 'sel', k === today && 'is-today', p.wd >= 5 && 'wkend'].filter(Boolean).join(' ');
           return (
-            <div key={k} role="button" tabIndex={0} className={`cell ${p.m !== month.m ? 'out' : ''} ${k === selected ? 'sel' : ''}`} onClick={() => setSelected(k)} onKeyDown={(e) => e.key === 'Enter' && setSelected(k)} aria-label={longDate(k)}>
-              <span className={`num ${k === today ? 'today' : ''}`}>{p.d}</span>
-              {list.slice(0, 3).map((t) => <Chip key={t.id} task={t} onOpen={onOpen} />)}
-              {list.length > 3 && <span className="more">+{list.length - 3} бусад</span>}
+            <div key={k} role="button" tabIndex={0} className={cls} onClick={() => setSelected(k)} onKeyDown={(e) => e.key === 'Enter' && setSelected(k)} aria-label={longDate(k)}>
+              <header><time dateTime={k} className="m2-num">{p.d}</time>{list.length > 0 && <small className="m2-count">{list.filter(isActive).length || ''}</small>}</header>
+              <div className="m2-events">
+                {list.slice(0, 2).map((t) => <EventCard key={t.id} task={t} onOpen={onOpen} />)}
+                {list.length > 2 && <span className="m2-more">+{list.length - 2} бусад</span>}
+              </div>
             </div>
           );
         })}
@@ -110,21 +128,20 @@ function WeekView({ anchor, tasks, selected, setSelected, onOpen }) {
   );
 }
 
-function RightPanel({ tasks, selected, onToggle, onOpen, next, classes, onOpenClass, onShowSchedule }) {
+function RightPanel({ tasks, selected, onToggle, onOpen, next, classes, onOpenClass, onShowSchedule, showDay }) {
   const dayTasks = tasks.filter((t) => dayKey(t.due) === selected && !t.cancelled).sort((a, b) => a.due.localeCompare(b.due));
-  const upcoming = tasks.filter((t) => isActive(t) && new Date(t.due) > Date.now()).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 5);
+  const upcoming = tasks.filter((t) => isActive(t) && new Date(t.due) > Date.now() && t.id !== next?.id).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 4);
   const overdue = tasks.filter(isOverdue).sort((a, b) => a.due.localeCompare(b.due));
   return (
     <aside className="right-panel">
       <ReminderBanner task={next} compact onOpen={onOpen} />
       {overdue.length > 0 && (
-        <div className="overdue-box">
+        <div className="rp-card overdue-box">
           <div className="panel-head"><strong className="danger-text">Хоцорсон ({overdue.length})</strong><small className="muted">хугацаа өнгөрсөн</small></div>
-          <ul className="day-list">
+          <ul className="rp-list">
             {overdue.slice(0, 4).map((t) => (
               <li key={t.id} onClick={() => onOpen(t)}>
                 <Checkbox checked={t.done} label={`${t.title} дууссан`} onChange={() => onToggle(t)} />
-                <span className="bar" style={{ background: 'var(--red, #c62828)' }} />
                 <div className="task-main"><strong>{t.title}</strong><small className="muted">{shortDate(dayKey(t.due))} · {timeStr(t.due)} · {t.course}</small></div>
               </li>
             ))}
@@ -132,27 +149,36 @@ function RightPanel({ tasks, selected, onToggle, onOpen, next, classes, onOpenCl
         </div>
       )}
       <TodayClasses classes={classes} onOpen={onOpenClass} onShowAll={onShowSchedule} />
-      <div className="panel-head"><strong>{longDate(selected)}</strong><small className="muted">{dayTasks.length} даалгавар</small></div>
-      {dayTasks.length === 0 && <p className="muted small pad-y">Энэ өдөр даалгавар алга.</p>}
-      <ul className="day-list">
-        {dayTasks.map((t) => (
-          <li key={t.id} onClick={() => onOpen(t)}>
-            <Checkbox checked={t.done} label={`${t.title} дууссан`} onChange={() => onToggle(t)} />
-            <span className="bar" style={{ background: SOURCES[t.source].color }} />
-            <div className="task-main"><strong className={t.done ? 'struck' : ''}>{t.title}</strong><small className="muted">{timeStr(t.due)} · {SOURCES[t.source].short} · {t.course}</small></div>
-          </li>
-        ))}
-      </ul>
-      <div className="panel-head"><strong>Ойртож буй хугацаа</strong></div>
-      {upcoming.length === 0 && <p className="muted small">Ойрын хугацаанд даалгавар алга.</p>}
-      {upcoming.map((t) => (
-        <div key={t.id} className="up-card" onClick={() => onOpen(t)}>
-          <div className="up-top"><SourceLabel source={t.source} /><Badge task={t} long /></div>
-          <div className="up-title"><Checkbox checked={t.done} label={`${t.title} дууссан`} onChange={() => onToggle(t)} /><strong>{t.title}</strong></div>
-          <small className="muted">{t.course}</small>
-          <div className="up-foot"><span>{shortDate(dayKey(t.due))} · {timeStr(t.due)}</span>{t.reminders?.length > 0 && <span className="muted"><Icon name="bell" size={13} />{reminderLabel(Math.max(...t.reminders))}</span>}</div>
-        </div>
-      ))}
+      {showDay && (
+        <section className="rp-card">
+          <div className="panel-head"><strong>{longDate(selected)}</strong><small className="muted">{dayTasks.length} даалгавар</small></div>
+          {dayTasks.length === 0 && <p className="muted small">Энэ өдөр даалгавар алга.</p>}
+          <ul className="rp-list">
+            {dayTasks.map((t) => (
+              <li key={t.id} onClick={() => onOpen(t)}>
+                <Checkbox checked={t.done} label={`${t.title} дууссан`} onChange={() => onToggle(t)} />
+                <div className="task-main"><strong className={t.done ? 'struck' : ''}>{t.title}</strong><small className="muted">{timeStr(t.due)} · {t.course}</small></div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      <section className="rp-card">
+        <div className="panel-head"><strong>Ойртож буй хугацаа</strong></div>
+        {upcoming.length === 0 && <p className="muted small">Ойрын хугацаанд даалгавар алга.</p>}
+        <ul className="rp-list">
+          {upcoming.map((t) => (
+            <li key={t.id} onClick={() => onOpen(t)}>
+              <Checkbox checked={t.done} label={`${t.title} дууссан`} onChange={() => onToggle(t)} />
+              <div className="task-main">
+                <strong>{t.title}</strong>
+                <small className="muted"><i className="src-dot" style={{ background: SOURCES[t.source].color }} />{shortDate(dayKey(t.due))} · {timeStr(t.due)}</small>
+              </div>
+              <Badge task={t} />
+            </li>
+          ))}
+        </ul>
+      </section>
     </aside>
   );
 }
@@ -210,23 +236,31 @@ export default function Desktop(props) {
   } else {
     main = (
       <div className="main-inner">
-        <div className="cal-head">
-          <h1>{view === 'Жагсаалт' ? 'Миний даалгаврууд' : view === '7 хоног' ? `${keyParts(weekStart(selected)).m}-р сарын ${keyParts(weekStart(selected)).d} – ${keyParts(addDays(weekStart(selected), 6)).d}` : `${month.y} оны ${month.m}-р сар`}</h1>
-          {view !== 'Жагсаалт' && <>
-            <button className="icon-btn outline" onClick={() => shiftMonth(-1)} aria-label="Өмнөх"><Icon name="chevronLeft" size={18} /></button>
-            <button className="icon-btn outline" onClick={() => shiftMonth(1)} aria-label="Дараах"><Icon name="chevronRight" size={18} /></button>
-            <button className="btn btn-outline btn-sm" onClick={goToday}>Өнөөдөр</button>
-          </>}
+        <div className="cal-head cal-head2">
+          <div className="date-badge" aria-hidden="true"><small>{keyParts(today).m}-р сар</small><b>{keyParts(today).d}</b></div>
+          <div className="cal-title">
+            <h1>{view === 'Жагсаалт' ? 'Миний даалгаврууд' : view === '7 хоног' ? `${keyParts(weekStart(selected)).m}-р сарын ${keyParts(weekStart(selected)).d} – ${keyParts(addDays(weekStart(selected), 6)).d}` : `${month.y} оны ${month.m}-р сар`}</h1>
+            <small className="muted">{view === 'Жагсаалт' ? `${tasks.filter(isActive).length} идэвхтэй даалгавар · хугацаагаар эрэмбэлсэн` : view === '7 хоног' ? '7 хоногийн харагдац' : `${month.m}/1 – ${month.m}/${keyParts(addDays(`${month.m === 12 ? month.y + 1 : month.y}-${String(month.m === 12 ? 1 : month.m + 1).padStart(2, '0')}-01`, -1)).d}`}</small>
+          </div>
           <div className="spacer" />
+          {view !== 'Жагсаалт' && (
+            <div className="btn-group" role="group" aria-label="Хугацаа шилжүүлэх">
+              <button onClick={() => shiftMonth(-1)} aria-label="Өмнөх"><Icon name="chevronLeft" size={16} /></button>
+              <button className="txt" onClick={goToday}>Өнөөдөр</button>
+              <button onClick={() => shiftMonth(1)} aria-label="Дараах"><Icon name="chevronRight" size={16} /></button>
+            </div>
+          )}
           <label className="search"><Icon name="search" size={16} /><input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Даалгавар, хичээлээр хайх" aria-label="Даалгавар хайх" /></label>
         </div>
         <div className="toolbar">
           <ViewSwitch view={view} setView={setView} />
           <button className="link" onClick={() => setPage('done')}>Дууссан даалгаврууд →</button>
         </div>
+        <div className="view-fade" key={view}>
         {view === 'Сар' && <MonthGrid month={month} tasks={tasks} selected={selected} setSelected={setSelected} onOpen={onOpen} />}
         {view === '7 хоног' && <WeekView anchor={selected} tasks={tasks} selected={selected} setSelected={setSelected} onOpen={onOpen} />}
         {view === 'Жагсаалт' && <div className="list-wrap">{search && tasks.length === 0 ? <EmptyState title="Илэрц олдсонгүй" text={`«${search}» гэсэн даалгавар алга.`} /> : <GroupedList tasks={tasks.filter(isActive).sort((a, b) => a.due.localeCompare(b.due))} onToggle={onToggle} onOpen={onOpen} />}</div>}
+        </div>
       </div>
     );
   }
@@ -235,7 +269,7 @@ export default function Desktop(props) {
     <div className="desktop">
       <Sidebar {...props} onConnections={() => setPage('connections')} onShowOverdue={() => { setPage('calendar'); setView('Жагсаалт'); setSearch(''); }} onShowList={() => { setPage('calendar'); setView('Жагсаалт'); }} />
       <main className="desk-main">{main}</main>
-      {page !== 'connections' && <RightPanel tasks={allTasks.filter((t) => props.filters[t.source])} selected={selected} onToggle={onToggle} onOpen={onOpen} next={next} classes={classes} onOpenClass={onOpenClass} onShowSchedule={view === 'Хуваарь' ? null : () => { setPage('calendar'); setView('Хуваарь'); }} />}
+      {page !== 'connections' && <RightPanel tasks={allTasks.filter((t) => props.filters[t.source])} selected={selected} onToggle={onToggle} onOpen={onOpen} next={next} classes={classes} onOpenClass={onOpenClass} showDay={view === 'Сар' || view === '7 хоног'} onShowSchedule={view === 'Хуваарь' ? null : () => { setPage('calendar'); setView('Хуваарь'); }} />}
     </div>
   );
 }
